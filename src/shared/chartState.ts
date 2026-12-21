@@ -170,12 +170,13 @@ export function setHabitText(
 export function applyStarterPreset(
   state: MandalaChartState,
   pillarIndex: number,
-  presetId: string
+  presetId: string,
+  labelOverride?: string
 ): MandalaChartState {
   if (pillarIndex < 0 || pillarIndex >= 8) {
     return state;
   }
-  const presetLabel = PRESET_LABEL_BY_ID.get(presetId);
+  const presetLabel = labelOverride?.trim() || PRESET_LABEL_BY_ID.get(presetId);
   if (!presetLabel) {
     return state;
   }
@@ -217,7 +218,8 @@ export function countTotalHabits(state: MandalaChartState): number {
 }
 
 export function buildAnonymousPayload(
-  state: MandalaChartState
+  state: MandalaChartState,
+  extraPresetLabels?: Readonly<Record<string, string>>
 ): ContributePayload | null {
   const pillarSet = new Set<CategoryId>();
   const presetSet = new Set<string>();
@@ -235,8 +237,13 @@ export function buildAnonymousPayload(
     for (const habit of block.habits) {
       if (habit.presetId && VALID_PRESET_IDS.has(habit.presetId)) {
         const expectedLabel = PRESET_LABEL_BY_ID.get(habit.presetId);
-        // Defense in depth: only count preset if text still matches its preset label
-        if (expectedLabel && habit.text.trim() === expectedLabel) {
+        const extraLabel = extraPresetLabels?.[habit.presetId];
+        const trimmed = habit.text.trim();
+        // Defense in depth: only count preset if text still matches its EN or localized preset label
+        if (
+          (expectedLabel && trimmed === expectedLabel) ||
+          (extraLabel && trimmed === extraLabel)
+        ) {
           presetSet.add(habit.presetId);
         }
       }

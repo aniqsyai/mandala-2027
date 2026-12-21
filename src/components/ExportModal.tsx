@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
+import { TRANSLATIONS, useI18n } from '../i18n/I18nContext';
 import {
   buildAnonymousPayload,
   countTotalHabits,
@@ -23,36 +24,15 @@ export interface ExportModalProps {
   onContributeSuccess?: () => void;
 }
 
-interface FormatOption {
+interface FormatMeta {
   id: ExportFormat;
-  title: string;
   dimensions: string;
-  subtitle: string;
-  buttonLabel: string;
 }
 
-const FORMAT_OPTIONS: ReadonlyArray<FormatOption> = [
-  {
-    id: 'square-png',
-    title: 'Square PNG',
-    dimensions: '2160×2160',
-    subtitle: 'Crisp high-res square for desktop, Instagram, or TikTok',
-    buttonLabel: 'Download Square PNG',
-  },
-  {
-    id: 'wallpaper-png',
-    title: 'Phone Wallpaper',
-    dimensions: '1080×1920',
-    subtitle: 'Leaves clean top headroom for your lock-screen clock',
-    buttonLabel: 'Download Phone Wallpaper',
-  },
-  {
-    id: 'a4-pdf',
-    title: 'Printable A4 PDF',
-    dimensions: '210×297mm',
-    subtitle: 'Print-ready poster with monthly 2027 check-in boxes',
-    buttonLabel: 'Download Printable A4 PDF',
-  },
+const FORMAT_META: ReadonlyArray<FormatMeta> = [
+  { id: 'square-png', dimensions: '2160×2160' },
+  { id: 'wallpaper-png', dimensions: '1080×1920' },
+  { id: 'a4-pdf', dimensions: '210×297mm' },
 ];
 
 export function ExportModal({
@@ -61,6 +41,7 @@ export function ExportModal({
   state,
   onContributeSuccess,
 }: ExportModalProps): JSX.Element | null {
+  const { locale, t, getThemeName } = useI18n();
   const [format, setFormat] = useState<ExportFormat>('square-png');
   const [forcePrintZine, setForcePrintZine] = useState(false);
   // STRICT OPT-IN: always unchecked by default
@@ -79,10 +60,21 @@ export function ExportModal({
   const previewTheme =
     format === 'a4-pdf' && forcePrintZine ? THEMES.zine : theme;
 
-  const anonymousPayload = useMemo(() => buildAnonymousPayload(state), [state]);
+  const anonymousPayload = useMemo(
+    () => buildAnonymousPayload(state, TRANSLATIONS.bm.presets),
+    [state]
+  );
   const totalHabits = useMemo(() => countTotalHabits(state), [state]);
+  const formatOptions = useMemo(
+    () =>
+      FORMAT_META.map((meta) => ({
+        ...meta,
+        ...t.exportModal.formats[meta.id],
+      })),
+    [t]
+  );
   const activeOption =
-    FORMAT_OPTIONS.find((item) => item.id === format) ?? FORMAT_OPTIONS[0];
+    formatOptions.find((item) => item.id === format) ?? formatOptions[0];
 
   // Re-sync receipt state & reset transient UI whenever modal opens
   useEffect(() => {
@@ -136,11 +128,12 @@ export function ExportModal({
 
     const fullCanvas = renderChartToCanvas(state, format, {
       forcePrintZine: format === 'a4-pdf' && forcePrintZine,
+      locale,
     });
 
     previewCtx.clearRect(0, 0, targetW, targetH);
     previewCtx.drawImage(fullCanvas, 0, 0, targetW, targetH);
-  }, [open, state, format, forcePrintZine]);
+  }, [open, state, format, forcePrintZine, locale]);
 
   if (!open) {
     return null;
@@ -156,6 +149,7 @@ export function ExportModal({
 
     const exportOptions = {
       forcePrintZine: format === 'a4-pdf' && forcePrintZine,
+      locale,
     };
 
     try {
@@ -176,23 +170,21 @@ export function ExportModal({
             setOptIn(false);
             onContributeSuccess?.();
             setStatusMessage(
-              `Saved ${activeOption.title}! Added anonymously to 2027 Trends.`
+              t.exportModal.savedWithTrends(activeOption.title)
             );
           } else {
             setStatusMessage(
-              `Saved ${activeOption.title}! (2027 Trends was busy, so only your file was downloaded.)`
+              t.exportModal.savedTrendsBusy(activeOption.title)
             );
           }
         } catch {
-          setStatusMessage(
-            `Saved ${activeOption.title}! (Offline — skipped sending anonymous trends.)`
-          );
+          setStatusMessage(t.exportModal.savedOffline(activeOption.title));
         }
       } else {
-        setStatusMessage(`Saved ${activeOption.title} to your device!`);
+        setStatusMessage(t.exportModal.savedLocal(activeOption.title));
       }
     } catch {
-      setStatusMessage('Could not generate the export file. Please try again.');
+      setStatusMessage(t.exportModal.exportError);
     } finally {
       submittingRef.current = false;
       setIsExporting(false);
@@ -226,16 +218,16 @@ export function ExportModal({
                 className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
                 style={{ color: theme.ink }}
               >
-                Export Your 2027 Mandala Chart
+                {t.exportModal.title}
               </h2>
               <p className="text-xs sm:text-sm mt-0.5" style={{ color: theme.inkMuted }}>
-                100% generated in your browser · {totalHabits}/64 habits mapped
+                {t.exportModal.subtitle(totalHabits)}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close export modal"
+              aria-label={t.exportModal.closeAria}
               className="sketch-btn px-2.5 py-1 text-sm font-bold leading-none"
               style={{
                 backgroundColor: theme.cardBg,
@@ -255,10 +247,10 @@ export function ExportModal({
                 className="text-xs font-bold uppercase tracking-wide"
                 style={{ color: theme.inkMuted }}
               >
-                1. Choose format
+                {t.exportModal.chooseFormat}
               </span>
 
-              {FORMAT_OPTIONS.map((option) => {
+              {formatOptions.map((option) => {
                 const selected = format === option.id;
                 return (
                   <button
@@ -322,8 +314,8 @@ export function ExportModal({
                     className="h-4 w-4 shrink-0 accent-current cursor-pointer"
                   />
                   <span>
-                    <strong>Ink-saver print style (Newspaper Zine)</strong> — crisp
-                    black &amp; white for home printers
+                    <strong>{t.exportModal.inkSaverStrong}</strong>
+                    {t.exportModal.inkSaverRest}
                   </span>
                 </label>
               ) : null}
@@ -335,7 +327,7 @@ export function ExportModal({
                 className="text-xs font-bold uppercase tracking-wide"
                 style={{ color: theme.inkMuted }}
               >
-                Live preview
+                {t.exportModal.livePreview}
               </span>
 
               <SketchCard
@@ -346,7 +338,7 @@ export function ExportModal({
               >
                 <canvas
                   ref={previewCanvasRef}
-                  aria-label={`${activeOption.title} preview`}
+                  aria-label={t.exportModal.previewAria(activeOption.title)}
                   className={
                     canvasSupported
                       ? 'max-w-full max-h-[220px] rounded shadow-sm border'
@@ -397,7 +389,7 @@ export function ExportModal({
                   className="text-[11px] font-semibold"
                   style={{ color: theme.inkMuted }}
                 >
-                  Style: {previewTheme.name}
+                  {t.exportModal.styleLabel(getThemeName(previewTheme.id))}
                 </span>
               </SketchCard>
             </div>
@@ -418,8 +410,8 @@ export function ExportModal({
                 className="w-14 h-14 sm:w-16 sm:h-16 shrink-0"
                 title={
                   alreadyContributed
-                    ? 'Stickman celebrating your anonymous contribution'
-                    : 'Stickman inviting you to optionally join 2027 Trends'
+                    ? t.exportModal.stickmanDone
+                    : t.exportModal.stickmanInvite
                 }
               />
 
@@ -428,13 +420,11 @@ export function ExportModal({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <SketchPill theme={theme} tone="sage" active>
-                        Already counted in 2027 Trends ✓
+                        {t.exportModal.alreadyCountedPill}
                       </SketchPill>
                     </div>
                     <p className="text-xs leading-relaxed" style={{ color: theme.inkMuted }}>
-                      Your anonymous category tags were already counted once for this
-                      chart. Download as many PNGs, wallpapers, and PDFs as you like—we
-                      won&apos;t double-count you!
+                      {t.exportModal.alreadyCountedBody}
                     </p>
                   </div>
                 ) : (
@@ -451,13 +441,12 @@ export function ExportModal({
                         className="text-xs sm:text-sm font-semibold leading-snug"
                         style={{ color: theme.ink }}
                       >
-                        Add my pillar categories anonymously to 2027 Community Insights
+                        {t.exportModal.optInLabel}
                         <span
                           className="font-normal"
                           style={{ color: theme.inkMuted }}
                         >
-                          {' '}
-                          (optional — none of your custom text is ever sent)
+                          {t.exportModal.optInSub}
                         </span>
                       </span>
                     </label>
@@ -474,7 +463,7 @@ export function ExportModal({
                       {anonymousPayload ? (
                         <>
                           <span className="font-semibold" style={{ color: theme.ink }}>
-                            What gets sent if checked:{' '}
+                            {t.exportModal.whatSentLabel}
                           </span>
                           <code
                             className="font-mono font-semibold"
@@ -484,28 +473,24 @@ export function ExportModal({
                           </code>
                           {anonymousPayload.presets.length > 0 ? (
                             <span>
-                              {' '}
-                              (+ {anonymousPayload.presets.length} starter preset
-                              {anonymousPayload.presets.length === 1 ? '' : 's'}, theme:{' '}
+                              {t.exportModal.starterPresetSuffix(anonymousPayload.presets.length)}
+                              {t.exportModal.themeLabel}:{' '}
                               <code className="font-mono">{anonymousPayload.theme}</code>)
                             </span>
                           ) : (
                             <span>
                               {' '}
-                              (theme:{' '}
+                              ({t.exportModal.themeLabel}:{' '}
                               <code className="font-mono">{anonymousPayload.theme}</code>)
                             </span>
                           )}
                           {' — '}
                           <strong style={{ color: theme.ink }}>
-                            0 custom words ever leave your browser.
+                            {t.exportModal.zeroWordsStrong}
                           </strong>
                         </>
                       ) : (
-                        <span>
-                          Add at least one pillar or habit to unlock anonymous 2027
-                          Trends sharing — 0 custom words ever leave your browser.
-                        </span>
+                        <span>{t.exportModal.emptyShareHint}</span>
                       )}
                     </div>
                   </div>
@@ -521,7 +506,7 @@ export function ExportModal({
                 <span style={{ color: theme.sage }}>{statusMessage}</span>
               ) : (
                 <span style={{ color: theme.inkMuted }}>
-                  Private by default · Zero accounts required
+                  {t.exportModal.privateFooter}
                 </span>
               )}
             </div>
@@ -537,7 +522,7 @@ export function ExportModal({
                   borderColor: theme.border,
                 }}
               >
-                Close
+                {t.exportModal.close}
               </button>
               <button
                 type="button"
@@ -550,7 +535,7 @@ export function ExportModal({
                   borderColor: theme.border,
                 }}
               >
-                {isExporting ? 'Generating...' : activeOption.buttonLabel}
+                {isExporting ? t.exportModal.generating : activeOption.buttonLabel}
               </button>
             </div>
           </div>

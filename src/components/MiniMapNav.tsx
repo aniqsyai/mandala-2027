@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID } from '../shared/catalog';
 import { countBlockFilled, countTotalHabits } from '../shared/chartState';
 import type { ThemeSpec } from '../shared/themes';
@@ -33,11 +34,12 @@ export function MiniMapNav({
   onSelectBlock,
   className = '',
 }: MiniMapNavProps): JSX.Element {
+  const { t, getCategoryShortLabel } = useI18n();
   const totalHabits = countTotalHabits(state);
 
   return (
     <nav
-      aria-label="Mandala 3x3 block navigator"
+      aria-label={t.minimap.navAria}
       className={`sketch-border p-2.5 ${className}`.trim()}
       style={{
         backgroundColor: theme.cardBg,
@@ -49,13 +51,13 @@ export function MiniMapNav({
           className="font-hand text-sm font-bold"
           style={{ color: theme.ink }}
         >
-          Jump to any 3×3 block
+          {t.minimap.heading}
         </span>
         <span
           className="text-[11px] font-bold"
           style={{ color: theme.inkMuted }}
         >
-          {totalHabits}/64 habits
+          {t.minimap.habitsCount(totalHabits)}
         </span>
       </div>
 
@@ -69,7 +71,7 @@ export function MiniMapNav({
                 key="center"
                 type="button"
                 aria-pressed={isSelected}
-                aria-label="Jump to center 2027 block"
+                aria-label={t.minimap.centerAria}
                 onClick={() => onSelectBlock('center')}
                 className="sketch-border px-1.5 py-1.5 text-center transition-transform cursor-pointer hover:-translate-y-0.5"
                 style={{
@@ -91,7 +93,7 @@ export function MiniMapNav({
                   className="text-[10px] font-bold leading-tight"
                   style={{ color: theme.inkMuted }}
                 >
-                  Center
+                  {t.minimap.centerLabel}
                 </div>
               </button>
             );
@@ -105,15 +107,15 @@ export function MiniMapNav({
           const shortTitle =
             pillar.title.trim() ||
             (pillar.categoryId !== 'other' && categorySpec
-              ? categorySpec.shortLabel
-              : `Pillar ${slot + 1}`);
+              ? getCategoryShortLabel(categorySpec.id)
+              : t.minimap.pillarFallback(slot + 1));
 
           return (
             <button
               key={slot}
               type="button"
               aria-pressed={isSelected}
-              aria-label={`Jump to pillar ${slot + 1}: ${shortTitle}, ${filled} of 8 habits`}
+              aria-label={t.minimap.pillarAria(slot + 1, shortTitle, filled)}
               onClick={() => onSelectBlock(slot)}
               className={`${
                 isAwake ? 'sketch-border' : 'sketch-dashed'

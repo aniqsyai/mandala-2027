@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import type { ThemeSpec } from '../shared/themes';
 import { StickmanArt } from './stickmen/StickmanArt';
 
@@ -21,6 +22,8 @@ export function Header({
   onOpenHowItWorks,
   onOpenExport,
 }: HeaderProps): JSX.Element {
+  const { locale, setLocale, t } = useI18n();
+
   return (
     <header
       className="sticky top-0 z-30 border-b-2 transition-colors"
@@ -36,7 +39,7 @@ export function Header({
           type="button"
           onClick={() => onNavigate('home')}
           className="flex items-center gap-2.5 text-left cursor-pointer group focus:outline-none"
-          aria-label="2027 Mandala home"
+          aria-label={t.header.brandAria}
         >
           <StickmanArt
             kind="goal2027"
@@ -51,7 +54,7 @@ export function Header({
                   className="font-hand text-2xl sm:text-3xl font-bold leading-none tracking-tight"
                   style={{ color: theme.ink }}
                 >
-                  2027 Mandala
+                  {t.header.brandTitle}
                 </span>
                 {/* Japanese Vermilion Hanko Stamp */}
                 <span
@@ -72,14 +75,14 @@ export function Header({
                 className="text-[11px] sm:text-xs font-semibold leading-tight hidden sm:block"
                 style={{ color: theme.inkMuted }}
               >
-                8 pillars · 64 tiny habits · {totalHabits}/64 inked
+                {t.header.brandSubtitle(totalHabits)}
               </p>
             </div>
           </div>
         </button>
 
         {/* Nav Tabs: Home / Builder / 2027 Insights */}
-        <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
+        <nav aria-label={t.header.navAria} className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onNavigate('home')}
@@ -93,7 +96,7 @@ export function Header({
                 activeRoute === 'home' ? theme.accent : theme.border,
             }}
           >
-            Home
+            {t.header.navHome}
           </button>
           <button
             type="button"
@@ -108,7 +111,7 @@ export function Header({
                 activeRoute === 'builder' ? theme.accent : theme.border,
             }}
           >
-            Builder
+            {t.header.navBuilder}
           </button>
           <button
             type="button"
@@ -123,12 +126,56 @@ export function Header({
                 activeRoute === 'insights' ? theme.accent : theme.border,
             }}
           >
-            2027 Insights
+            {t.header.navInsights}
           </button>
         </nav>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        {/* Action Buttons + EN/BM Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div
+            role="group"
+            aria-label={t.header.langToggleAria}
+            className="sketch-pill inline-flex items-center p-0.5 text-[11px] sm:text-xs font-bold"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.border,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setLocale('en')}
+              aria-pressed={locale === 'en'}
+              className="rounded-full px-2 py-0.5 transition-colors cursor-pointer"
+              style={{
+                backgroundColor: locale === 'en' ? theme.accent : 'transparent',
+                color:
+                  locale === 'en'
+                    ? theme.isDark
+                      ? '#1E2226'
+                      : '#FFFFFF'
+                    : theme.inkMuted,
+              }}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale('bm')}
+              aria-pressed={locale === 'bm'}
+              className="rounded-full px-2 py-0.5 transition-colors cursor-pointer"
+              style={{
+                backgroundColor: locale === 'bm' ? theme.accent : 'transparent',
+                color:
+                  locale === 'bm'
+                    ? theme.isDark
+                      ? '#1E2226'
+                      : '#FFFFFF'
+                    : theme.inkMuted,
+              }}
+            >
+              BM
+            </button>
+          </div>
           <button
             type="button"
             onClick={onOpenHowItWorks}
@@ -139,7 +186,7 @@ export function Header({
               borderColor: theme.border,
             }}
           >
-            How it works?
+            {t.header.howItWorks}
           </button>
           <button
             type="button"
@@ -151,7 +198,7 @@ export function Header({
               borderColor: theme.border,
             }}
           >
-            Export PNG / PDF
+            {t.header.exportBtn}
           </button>
         </div>
       </div>

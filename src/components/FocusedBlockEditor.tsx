@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID, PILLAR_CATEGORIES } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
 import type { ThemeSpec } from '../shared/themes';
@@ -41,6 +42,7 @@ export function FocusedBlockEditor({
   onBackToCenter,
   onNavigatePillar,
 }: FocusedBlockEditorProps): JSX.Element {
+  const { t, getCategoryLabel, getPresetLabel } = useI18n();
   const filledCount = countBlockFilled(pillar);
   const isComplete = filledCount === 8;
   const tint = theme.blockTints[pillarIndex];
@@ -80,14 +82,14 @@ export function FocusedBlockEditor({
               borderColor: theme.border,
             }}
           >
-            ← Back to 2027
+            {t.focused.backTo2027}
           </button>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onNavigatePillar(prevIndex)}
-              aria-label={`Previous pillar (${prevIndex + 1})`}
+              aria-label={t.focused.prevAria(prevIndex + 1)}
               className="sketch-btn px-2.5 py-1 text-xs font-bold"
               style={{
                 backgroundColor: theme.paperBg,
@@ -95,18 +97,18 @@ export function FocusedBlockEditor({
                 borderColor: theme.border,
               }}
             >
-              ← Prev
+              {t.focused.prev}
             </button>
             <span
               className="font-hand text-sm font-bold px-1.5"
               style={{ color: theme.inkMuted }}
             >
-              Block {pillarIndex + 1} of 8
+              {t.focused.blockOf8(pillarIndex + 1)}
             </span>
             <button
               type="button"
               onClick={() => onNavigatePillar(nextIndex)}
-              aria-label={`Next pillar (${nextIndex + 1})`}
+              aria-label={t.focused.nextAria(nextIndex + 1)}
               className="sketch-btn px-2.5 py-1 text-xs font-bold"
               style={{
                 backgroundColor: theme.paperBg,
@@ -114,7 +116,7 @@ export function FocusedBlockEditor({
                 borderColor: theme.border,
               }}
             >
-              Next →
+              {t.focused.next}
             </button>
           </div>
         </div>
@@ -141,10 +143,10 @@ export function FocusedBlockEditor({
                 ✓
               </span>
               <span className="font-hand text-lg sm:text-xl font-bold tracking-wide">
-                8/8 UNLOCKED!
+                {t.focused.unlockedBanner}
               </span>
               <span className="text-xs sm:text-sm font-bold">
-                Vermilion seal stamped on your 2027 core.
+                {t.focused.unlockedDesc}
               </span>
             </div>
           </div>
@@ -166,8 +168,8 @@ export function FocusedBlockEditor({
               className="w-16 h-16 sm:w-20 sm:h-20"
               title={
                 isComplete
-                  ? 'Stickman celebrating 8 of 8 habits unlocked'
-                  : `${categorySpec.label} stickman doodle`
+                  ? t.focused.celebrateTitle
+                  : t.focused.doodleTitle(getCategoryLabel(categorySpec.id))
               }
             />
           </div>
@@ -178,7 +180,7 @@ export function FocusedBlockEditor({
                 className="font-hand text-2xl sm:text-3xl font-bold leading-tight truncate"
                 style={{ color: theme.ink }}
               >
-                {pillar.title.trim() || `Pillar ${pillarIndex + 1}`}
+                {pillar.title.trim() || t.focused.pillarFallback(pillarIndex + 1)}
               </h2>
               <span
                 data-testid="focused-block-count"
@@ -197,8 +199,8 @@ export function FocusedBlockEditor({
               max={8}
               label={
                 isComplete
-                  ? 'All 8 habits awake!'
-                  : `${8 - filledCount} sleeping ${8 - filledCount === 1 ? 'box' : 'boxes'} left to wake up`
+                  ? t.focused.allAwake
+                  : t.focused.sleepingLeft(8 - filledCount)
               }
               color={isComplete ? theme.gold : theme.sage}
               height="md"
@@ -213,12 +215,12 @@ export function FocusedBlockEditor({
               className="text-xs font-bold uppercase tracking-wide"
               style={{ color: theme.inkMuted }}
             >
-              Category tag (for stickman &amp; starter ideas)
+              {t.focused.categoryLabel}
             </span>
           </div>
           <div
             role="group"
-            aria-label="Pillar category tags"
+            aria-label={t.focused.categoryAria}
             className="flex flex-wrap gap-1.5"
           >
             {PILLAR_CATEGORIES.map((cat) => {
@@ -231,7 +233,7 @@ export function FocusedBlockEditor({
                   tone={active ? 'accent' : 'default'}
                   onClick={() => onSelectCategory(pillarIndex, cat.id)}
                 >
-                  {cat.label}
+                  {getCategoryLabel(cat.id)}
                 </SketchPill>
               );
             })}
@@ -256,7 +258,7 @@ export function FocusedBlockEditor({
                     className="text-[10px] font-bold uppercase tracking-wider mb-1"
                     style={{ color: theme.accent }}
                   >
-                    Pillar #{pillarIndex + 1}
+                    {t.focused.pillarBadge(pillarIndex + 1)}
                   </span>
                   <input
                     type="text"
@@ -264,8 +266,8 @@ export function FocusedBlockEditor({
                     onChange={(event) =>
                       onTitleChange(pillarIndex, event.target.value)
                     }
-                    placeholder="Name this pillar..."
-                    aria-label={`Pillar ${pillarIndex + 1} title`}
+                    placeholder={t.focused.pillarPlaceholder}
+                    aria-label={t.focused.pillarAria(pillarIndex + 1)}
                     maxLength={40}
                     className="w-full bg-transparent text-center font-hand text-base sm:text-xl font-bold leading-snug focus:outline-none border-b border-dashed pb-0.5"
                     style={{
@@ -277,7 +279,7 @@ export function FocusedBlockEditor({
                     className="mt-1 text-[10px] font-semibold"
                     style={{ color: theme.inkMuted }}
                   >
-                    synced with 2027 core
+                    {t.focused.syncedCore}
                   </span>
                 </div>
               );
@@ -318,8 +320,8 @@ export function FocusedBlockEditor({
                     <button
                       type="button"
                       onClick={() => onHabitChange(pillarIndex, slot, '')}
-                      aria-label={`Clear habit ${slot + 1}`}
-                      title="Clear cell"
+                      aria-label={t.focused.clearHabitAria(slot + 1)}
+                      title={t.focused.clearTitle}
                       className="text-xs font-bold leading-none px-1 rounded opacity-60 hover:opacity-100 cursor-pointer"
                       style={{ color: theme.inkMuted }}
                     >
@@ -334,8 +336,8 @@ export function FocusedBlockEditor({
                   onChange={(event) =>
                     onHabitChange(pillarIndex, slot, event.target.value)
                   }
-                  placeholder="Write a tiny habit..."
-                  aria-label={`Pillar ${pillarIndex + 1} habit ${slot + 1}`}
+                  placeholder={t.focused.habitPlaceholder}
+                  aria-label={t.focused.habitAria(pillarIndex + 1, slot + 1)}
                   maxLength={72}
                   className="w-full flex-1 resize-none bg-transparent text-xs sm:text-sm font-semibold leading-snug focus:outline-none"
                   style={{ color: theme.ink }}
@@ -346,7 +348,7 @@ export function FocusedBlockEditor({
                     className="text-[10px] font-bold leading-none mt-1"
                     style={{ color: theme.inkMuted }}
                   >
-                    starter tag
+                    {t.focused.starterTag}
                   </span>
                 ) : null}
               </div>
@@ -367,23 +369,25 @@ export function FocusedBlockEditor({
               className="font-hand text-base font-bold"
               style={{ color: theme.ink }}
             >
-              1-click starter ideas for {categorySpec.label}
+              {t.focused.starterHeading(getCategoryLabel(categorySpec.id))}
             </span>
             <span
               className="text-[11px] font-semibold"
               style={{ color: theme.inkMuted }}
             >
               {isComplete
-                ? 'Block full (8/8) — edit any box above'
-                : 'Tap a chip to fill the next empty box'}
+                ? t.focused.starterFullHint
+                : t.focused.starterTapHint}
             </span>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
             {categorySpec.presets.map((preset) => {
+              const displayLabel = getPresetLabel(preset.id);
               const alreadyUsed =
                 existingPresetIds.has(preset.id) ||
-                existingTexts.has(preset.label.toLowerCase());
+                existingTexts.has(preset.label.toLowerCase()) ||
+                existingTexts.has(displayLabel.toLowerCase());
               const disabled = alreadyUsed || isComplete;
 
               return (
@@ -396,7 +400,7 @@ export function FocusedBlockEditor({
                   onClick={() => onApplyPreset(pillarIndex, preset.id)}
                 >
                   <span>{alreadyUsed ? '✓' : '+'}</span>
-                  <span>{preset.label}</span>
+                  <span>{displayLabel}</span>
                 </SketchPill>
               );
             })}

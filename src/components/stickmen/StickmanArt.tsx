@@ -1055,9 +1055,10 @@ function renderScene(kind: StickmanKind, accent: string, gold: string): JSX.Elem
             d="M36 42 C36 35 46 34 50 39 C54 44 51 52 44 52 C38 52 36 47 36 42 Z"
             {...INK_PROPS}
           />
-          {/* Proud grin */}
-          <circle cx="44" cy="42" r="1.3" fill="currentColor" />
-          <path d="M42 47 Q46 49 48 46" {...THIN_INK_PROPS} />
+          {/* Proud grin with two eyes */}
+          <circle cx="41.5" cy="42" r="1.3" fill="currentColor" />
+          <circle cx="47" cy="42" r="1.3" fill="currentColor" />
+          <path d="M41.5 47 Q44.5 49.5 47.5 46.5" {...THIN_INK_PROPS} />
           {/* Fluttering scarf / cape breeze */}
           <path d="M41 53 Q30 51 22 55 Q28 58 38 56" stroke={accent} strokeWidth={1.7} strokeLinecap="round" fill="none" />
           {/* Torso & proud stance */}

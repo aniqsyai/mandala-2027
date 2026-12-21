@@ -6,6 +6,7 @@ import { MiniMapNav, type ActiveBlockId } from '../components/MiniMapNav';
 import { StickmanArt } from '../components/stickmen/StickmanArt';
 import { ThemePicker } from '../components/ThemePicker';
 import { SketchCard, SketchPill } from '../components/ui/SketchFrame';
+import { TRANSLATIONS, useI18n } from '../i18n/I18nContext';
 import {
   buildAnonymousPayload,
   countBlockFilled,
@@ -76,6 +77,7 @@ export function BuilderPage({
   onGoInsights,
   onContributeSuccess,
 }: BuilderPageProps): JSX.Element {
+  const { t } = useI18n();
   const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
   const [activeBlock, setActiveBlock] = useState<ActiveBlockId>(initialBlock);
 
@@ -92,7 +94,10 @@ export function BuilderPage({
     () => state.pillars.filter((pillar) => countBlockFilled(pillar) === 8).length,
     [state.pillars]
   );
-  const anonymousPayload = useMemo(() => buildAnonymousPayload(state), [state]);
+  const anonymousPayload = useMemo(
+    () => buildAnonymousPayload(state, TRANSLATIONS.bm.presets),
+    [state]
+  );
   const userHasContent = useMemo(() => hasAnyUserContent(state), [state]);
 
   const handleZoomPillar = (pillarIndex: number) => {
@@ -147,14 +152,10 @@ export function BuilderPage({
         markContributedReceipt();
         onContributeSuccess();
       } else {
-        setContributeError(
-          '2027 Trends is taking a quick breather — your chart is safely saved locally.'
-        );
+        setContributeError(t.builder.contributeErrorBusy);
       }
     } catch {
-      setContributeError(
-        'Looks like you are offline — your chart stays safely saved in this browser.'
-      );
+      setContributeError(t.builder.contributeErrorOffline);
     } finally {
       submittingRef.current = false;
       setIsContributing(false);
@@ -184,7 +185,7 @@ export function BuilderPage({
               tone={completedPillars === 8 ? 'gold' : 'sage'}
               active={completedPillars === 8}
             >
-              {totalHabits}/64 habits · {completedPillars}/8 seals
+              {t.builder.statsBadge(totalHabits, completedPillars)}
             </SketchPill>
             <span
               role="status"
@@ -197,8 +198,8 @@ export function BuilderPage({
               }}
             >
               {saveStatus === 'saving'
-                ? 'Saving locally...'
-                : 'Auto-saved locally ✓'}
+                ? t.builder.savingLocally
+                : t.builder.autoSavedLocally}
             </span>
           </div>
         </div>
@@ -211,7 +212,7 @@ export function BuilderPage({
           {/* View Mode Toggle */}
           <div
             role="group"
-            aria-label="Mandala view mode"
+            aria-label={t.builder.viewModeAria}
             className="flex flex-wrap items-center gap-1.5"
           >
             <button
@@ -227,7 +228,7 @@ export function BuilderPage({
                   viewMode === 'focus' ? theme.accent : theme.border,
               }}
             >
-              Focus 3×3
+              {t.builder.focus3x3}
             </button>
             <button
               type="button"
@@ -242,16 +243,16 @@ export function BuilderPage({
                   viewMode === 'full' ? theme.accent : theme.border,
               }}
             >
-              <span className="hidden lg:inline">Full 9×9 Grid</span>
-              <span className="lg:hidden">Preview Full 9×9</span>
+              <span className="hidden lg:inline">{t.builder.full9x9Desktop}</span>
+              <span className="lg:hidden">{t.builder.full9x9Mobile}</span>
             </button>
             <span
               className="text-xs font-semibold hidden md:inline ml-1"
               style={{ color: theme.inkMuted }}
             >
               {viewMode === 'full'
-                ? 'Edit any box inline, or click Zoom ↗ on a block for starter chips.'
-                : 'Big cozy 3×3 cards with stickmen & 1-click starter habits.'}
+                ? t.builder.fullHint
+                : t.builder.focusHint}
             </span>
           </div>
 
@@ -267,7 +268,7 @@ export function BuilderPage({
                 borderColor: theme.border,
               }}
             >
-              Load Example
+              {t.builder.loadExample}
             </button>
             <button
               type="button"
@@ -279,7 +280,7 @@ export function BuilderPage({
                 borderColor: theme.dashedBorder,
               }}
             >
-              Clear Chart
+              {t.builder.clearChart}
             </button>
           </div>
         </div>
@@ -296,7 +297,7 @@ export function BuilderPage({
             }}
           >
             <span className="text-xs sm:text-sm font-semibold">
-              Replace your current draft with the 2027 Example Chart?
+              {t.builder.confirmExampleMsg}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -309,7 +310,7 @@ export function BuilderPage({
                   borderColor: theme.border,
                 }}
               >
-                Yes, load example
+                {t.builder.confirmExampleYes}
               </button>
               <button
                 type="button"
@@ -321,7 +322,7 @@ export function BuilderPage({
                   borderColor: theme.border,
                 }}
               >
-                Cancel
+                {t.builder.cancel}
               </button>
             </div>
           </div>
@@ -338,7 +339,7 @@ export function BuilderPage({
             }}
           >
             <span className="text-xs sm:text-sm font-semibold">
-              Clear all 81 cells and start with a blank 2027 sheet?
+              {t.builder.confirmClearMsg}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -351,7 +352,7 @@ export function BuilderPage({
                   borderColor: theme.border,
                 }}
               >
-                Yes, clear chart
+                {t.builder.confirmClearYes}
               </button>
               <button
                 type="button"
@@ -363,7 +364,7 @@ export function BuilderPage({
                   borderColor: theme.border,
                 }}
               >
-                Cancel
+                {t.builder.cancel}
               </button>
             </div>
           </div>
@@ -397,9 +398,10 @@ export function BuilderPage({
                 tint={theme.paperBg}
                 className="p-3 text-xs leading-relaxed"
               >
-                <strong style={{ color: theme.ink }}>Tip:</strong> Fill all 8
-                habits in any block to unlock a celebrating stickman &amp; stamp
-                a vermilion seal on your <strong>2027</strong> core!
+                <strong style={{ color: theme.ink }}>{t.builder.tipLabel}</strong>{' '}
+                {t.builder.tipBodyBefore}
+                <strong>2027</strong>
+                {t.builder.tipBodyEnd}
               </SketchCard>
             </div>
           </div>
@@ -447,8 +449,8 @@ export function BuilderPage({
               className="w-14 h-14 shrink-0"
               title={
                 hasContributed
-                  ? 'Stickman celebrating your anonymous contribution to 2027 Trends'
-                  : 'Stickman inviting you to optionally add your categories to 2027 Trends'
+                  ? t.builder.contributeStickmanDone
+                  : t.builder.contributeStickmanInvite
               }
             />
             <div className="space-y-1 min-w-0">
@@ -458,11 +460,11 @@ export function BuilderPage({
                   style={{ color: theme.ink }}
                 >
                   {hasContributed
-                    ? 'Counted in 2027 Trends ✓'
-                    : 'Optional: Add your anonymous tags to 2027 Trends'}
+                    ? t.builder.contributeDoneTitle
+                    : t.builder.contributeOptTitle}
                 </h3>
                 <SketchPill theme={theme} tone="muted">
-                  0 custom words sent
+                  {t.builder.contributeZeroBadge}
                 </SketchPill>
               </div>
               <p
@@ -470,14 +472,10 @@ export function BuilderPage({
                 style={{ color: theme.inkMuted }}
               >
                 {hasContributed ? (
-                  <>
-                    Thank you! Only your allowlisted pillar categories &amp;
-                    starter presets were counted once. Your personal notes never
-                    left your browser.
-                  </>
+                  <>{t.builder.contributeDoneBody}</>
                 ) : anonymousPayload ? (
                   <>
-                    Nothing is shared unless you click the button. Sends only:{' '}
+                    {t.builder.contributeSendingOnly}
                     <code
                       className="font-mono font-bold"
                       style={{ color: theme.accent }}
@@ -485,16 +483,13 @@ export function BuilderPage({
                       {anonymousPayload.pillars.join(', ')}
                     </code>
                     {anonymousPayload.presets.length > 0
-                      ? ` + ${anonymousPayload.presets.length} starter preset${anonymousPayload.presets.length === 1 ? '' : 's'}`
+                      ? t.builder.contributeStarterPreset(anonymousPayload.presets.length)
                       : ''}{' '}
-                    (theme: <code className="font-mono">{anonymousPayload.theme}</code>).
+                    ({t.builder.contributeThemeLabel}:{' '}
+                    <code className="font-mono">{anonymousPayload.theme}</code>).
                   </>
                 ) : (
-                  <>
-                    Name at least one pillar or wake up a habit to optionally
-                    contribute your anonymous category tags to 2027 Community
-                    Insights.
-                  </>
+                  <>{t.builder.contributeEmptyBody}</>
                 )}
               </p>
               {contributeError ? (
@@ -521,7 +516,7 @@ export function BuilderPage({
                   borderColor: theme.border,
                 }}
               >
-                See 2027 Insights →
+                {t.builder.contributeSeeInsights}
               </button>
             ) : (
               <button
@@ -536,8 +531,8 @@ export function BuilderPage({
                 }}
               >
                 {isContributing
-                  ? 'Sending tags...'
-                  : 'Count me in for 2027 Trends'}
+                  ? t.builder.contributeSending
+                  : t.builder.contributeBtn}
               </button>
             )}
             <button
@@ -550,7 +545,7 @@ export function BuilderPage({
                 borderColor: theme.border,
               }}
             >
-              Export PNG / PDF
+              {t.builder.exportBtn}
             </button>
           </div>
         </div>

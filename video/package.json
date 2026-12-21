@@ -1,0 +1,26 @@
+{
+  "name": "mandala-2027-video",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts MandalaPromo out/mandala-2027-linkedin.mp4 --codec=h264 --crf=18",
+    "still:hook": "remotion still src/index.ts MandalaPromo out/frame-hook.png --frame=75",
+    "still:core": "remotion still src/index.ts MandalaPromo out/frame-core.png --frame=230",
+    "still:wakeup": "remotion still src/index.ts MandalaPromo out/frame-wakeup.png --frame=475",
+    "still:themes": "remotion still src/index.ts MandalaPromo out/frame-themes.png --frame=630",
+    "still:end": "remotion still src/index.ts MandalaPromo out/frame-end.png --frame=780"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.290",
+    "@remotion/google-fonts": "^4.0.290",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

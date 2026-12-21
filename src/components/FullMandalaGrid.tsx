@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
 import type { ThemeSpec } from '../shared/themes';
@@ -33,12 +34,14 @@ export function FullMandalaGrid({
   onHabitChange,
   onZoomPillar,
 }: FullMandalaGridProps): JSX.Element {
+  const { t, getCategoryShortLabel } = useI18n();
+
   return (
     <div className="w-full overflow-x-auto pb-2">
       <div
         className="min-w-[820px] grid grid-cols-3 gap-2.5 sm:gap-3"
         role="region"
-        aria-label="Full 9 by 9 Mandala Chart"
+        aria-label={t.fullGrid.regionAria}
       >
         {GRID_ORDER.map((blockSlot) => {
           // Center 3x3 Core Block (2027 + 8 mirrored pillar titles)
@@ -58,13 +61,13 @@ export function FullMandalaGrid({
                     className="font-hand text-xs font-bold tracking-wide uppercase"
                     style={{ color: theme.accent }}
                   >
-                    ★ 2027 Core Block
+                    {t.fullGrid.coreTitle}
                   </span>
                   <span
                     className="text-[10px] font-bold"
                     style={{ color: theme.inkMuted }}
                   >
-                    Live-synced
+                    {t.fullGrid.liveSynced}
                   </span>
                 </div>
 
@@ -92,8 +95,8 @@ export function FullMandalaGrid({
                             onChange={(event) =>
                               onSubtitleChange(event.target.value)
                             }
-                            placeholder="Year of Focus"
-                            aria-label="2027 private subtitle"
+                            placeholder={t.fullGrid.subtitlePlaceholder}
+                            aria-label={t.fullGrid.subtitleAria}
                             maxLength={42}
                             className="w-full mt-1 bg-transparent text-center text-[11px] font-semibold focus:outline-none border-b border-dashed"
                             style={{
@@ -142,8 +145,8 @@ export function FullMandalaGrid({
                           {isComplete ? (
                             <span
                               data-testid={`pillar-seal-${cellSlot}`}
-                              aria-label={`Pillar ${cellSlot + 1} complete, 8 of 8 habits`}
-                              title="8/8 Unlocked!"
+                              aria-label={t.fullGrid.pillarCompleteAria(cellSlot + 1)}
+                              title={t.fullGrid.unlockedTitle}
                               className="font-hand inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none"
                               style={{
                                 backgroundColor: theme.accent,
@@ -173,8 +176,8 @@ export function FullMandalaGrid({
                               event.target.value.replace(/\r?\n/g, ' ')
                             )
                           }
-                          placeholder={`Pillar ${cellSlot + 1}`}
-                          aria-label={`Center pillar ${cellSlot + 1} title`}
+                          placeholder={t.fullGrid.pillarPlaceholder(cellSlot + 1)}
+                          aria-label={t.fullGrid.centerPillarAria(cellSlot + 1)}
                           maxLength={40}
                           className="w-full resize-none overflow-hidden bg-transparent text-center font-hand text-[13px] font-bold leading-tight focus:outline-none focus:underline"
                           style={{ color: theme.ink }}
@@ -183,11 +186,11 @@ export function FullMandalaGrid({
                         <button
                           type="button"
                           onClick={() => onZoomPillar(cellSlot)}
-                          aria-label={`Focus pillar ${cellSlot + 1} from core`}
+                          aria-label={t.fullGrid.focusPillarAria(cellSlot + 1)}
                           className="text-[10px] font-bold text-center opacity-70 hover:opacity-100 cursor-pointer"
                           style={{ color: theme.accent }}
                         >
-                          edit ↗
+                          {t.fullGrid.editLink}
                         </button>
                       </div>
                     );
@@ -226,8 +229,8 @@ export function FullMandalaGrid({
                 >
                   #{blockSlot + 1}{' '}
                   {pillar.categoryId !== 'other' && categorySpec
-                    ? categorySpec.shortLabel
-                    : 'Pillar'}
+                    ? getCategoryShortLabel(categorySpec.id)
+                    : t.fullGrid.defaultPillarLabel}
                   {' · '}
                   <span className="font-hand text-xs">
                     {filled}/8{isComplete ? ' ✓' : ''}
@@ -236,7 +239,7 @@ export function FullMandalaGrid({
                 <button
                   type="button"
                   onClick={() => onZoomPillar(blockSlot)}
-                  aria-label={`Zoom pillar ${blockSlot + 1}`}
+                  aria-label={t.fullGrid.zoomAria(blockSlot + 1)}
                   className="sketch-pill px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-transform hover:-translate-y-0.5"
                   style={{
                     backgroundColor: isComplete ? theme.gold : theme.paperBg,
@@ -249,7 +252,7 @@ export function FullMandalaGrid({
                     borderColor: theme.border,
                   }}
                 >
-                  Zoom ↗
+                  {t.fullGrid.zoomBtn}
                 </button>
               </div>
 
@@ -284,8 +287,8 @@ export function FullMandalaGrid({
                               event.target.value.replace(/\r?\n/g, ' ')
                             )
                           }
-                          placeholder={`Pillar ${blockSlot + 1}`}
-                          aria-label={`Outer block ${blockSlot + 1} center title`}
+                          placeholder={t.fullGrid.pillarPlaceholder(blockSlot + 1)}
+                          aria-label={t.fullGrid.outerCenterAria(blockSlot + 1)}
                           maxLength={40}
                           className="w-full resize-none overflow-hidden bg-transparent text-center font-hand text-[13px] font-bold leading-tight focus:outline-none focus:underline"
                           style={{ color: theme.ink }}
@@ -317,7 +320,7 @@ export function FullMandalaGrid({
                           onHabitChange(blockSlot, cellSlot, event.target.value)
                         }
                         placeholder="· · ·"
-                        aria-label={`Outer block ${blockSlot + 1} habit ${cellSlot + 1}`}
+                        aria-label={t.fullGrid.outerHabitAria(blockSlot + 1, cellSlot + 1)}
                         maxLength={72}
                         className="w-full h-full resize-none bg-transparent text-center text-[11px] font-semibold leading-tight focus:outline-none"
                         style={{ color: theme.ink }}

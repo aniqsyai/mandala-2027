@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import { THEME_LIST, type ThemeSpec } from '../shared/themes';
 import type { ThemeId } from '../shared/types';
 
@@ -13,17 +14,19 @@ export function ThemePicker({
   theme,
   onSelectTheme,
 }: ThemePickerProps): JSX.Element {
+  const { t, getThemeName, getThemeTagline } = useI18n();
+
   return (
     <div
       role="group"
-      aria-label="Paper visual theme"
+      aria-label={t.themePicker.groupAria}
       className="flex flex-wrap items-center gap-1.5"
     >
       <span
         className="text-xs font-bold uppercase tracking-wide mr-1"
         style={{ color: theme.inkMuted }}
       >
-        Paper:
+        {t.themePicker.paperLabel}
       </span>
       {THEME_LIST.map((option) => {
         const isSelected = option.id === activeTheme;
@@ -32,7 +35,7 @@ export function ThemePicker({
             key={option.id}
             type="button"
             aria-pressed={isSelected}
-            title={option.tagline}
+            title={getThemeTagline(option.id)}
             onClick={() => onSelectTheme(option.id)}
             className="sketch-pill inline-flex items-center gap-2 px-2.5 py-1 text-xs font-bold transition-transform cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
             style={{
@@ -63,8 +66,8 @@ export function ThemePicker({
               />
             </span>
             <span>
-              {option.name}
-              {option.id === 'notebook' ? ' — Sunrise' : ''}
+              {getThemeName(option.id)}
+              {option.id === 'notebook' ? t.themePicker.sunriseSuffix : ''}
             </span>
           </button>
         );

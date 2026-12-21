@@ -3,6 +3,7 @@ import { ExportModal } from './components/ExportModal';
 import { Header, type AppRoute } from './components/Header';
 import { HowItWorksModal } from './components/HowItWorksModal';
 import type { ActiveBlockId } from './components/MiniMapNav';
+import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { BuilderPage } from './pages/BuilderPage';
 import { HomePage } from './pages/HomePage';
 import { InsightsPage } from './pages/InsightsPage';
@@ -60,7 +61,8 @@ function cloneExampleChart(theme: ThemeId): MandalaChartState {
   };
 }
 
-export default function App(): JSX.Element {
+function AppShell(): JSX.Element {
+  const { locale, t, getPresetLabel } = useI18n();
   const [state, setState] = useState<MandalaChartState>(() =>
     loadChartFromStorage()
   );
@@ -149,19 +151,38 @@ export default function App(): JSX.Element {
 
   const handleApplyPreset = useCallback(
     (pillarIndex: number, presetId: string) => {
-      setState((prev) => applyStarterPreset(prev, pillarIndex, presetId));
+      setState((prev) =>
+        applyStarterPreset(prev, pillarIndex, presetId, getPresetLabel(presetId))
+      );
     },
-    []
+    [getPresetLabel]
   );
 
   const handleLoadExample = useCallback(() => {
     setState((prev) => {
-      const next = cloneExampleChart(prev.theme);
+      const base = cloneExampleChart(prev.theme);
+      const next: MandalaChartState =
+        locale === 'bm'
+          ? {
+              ...base,
+              subtitle: t.exampleSubtitle,
+              pillars: base.pillars.map((pillar) => ({
+                ...pillar,
+                title: t.categories[pillar.categoryId]?.label ?? pillar.title,
+                habits: pillar.habits.map((habit) => ({
+                  ...habit,
+                  text: habit.presetId
+                    ? (t.presets[habit.presetId] ?? habit.text)
+                    : (t.exampleCustom[habit.text] ?? habit.text),
+                })),
+              })) as MandalaChartState['pillars'],
+            }
+          : base;
       saveChartToStorage(next);
       return next;
     });
     setSaveStatus('saved');
-  }, []);
+  }, [locale, t]);
 
   const handleStartBuilder = useCallback(
     (initialBlock: ActiveBlockId = 'center') => {
@@ -270,12 +291,12 @@ export default function App(): JSX.Element {
       >
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span className="font-hand text-sm font-bold" style={{ color: theme.ink }}>
-            2027 Mandala Chart
+            {t.footer.title}
           </span>
           <span aria-hidden="true">·</span>
-          <span>No login · Auto-saved locally in your browser</span>
+          <span>{t.footer.noLogin}</span>
           <span aria-hidden="true">·</span>
-          <span>Zero personal text ever sent</span>
+          <span>{t.footer.zeroText}</span>
         </div>
       </footer>
 
@@ -293,5 +314,13 @@ export default function App(): JSX.Element {
         onContributeSuccess={handleContributeSuccess}
       />
     </div>
+  );
+}
+
+export default function App(): JSX.Element {
+  return (
+    <I18nProvider>
+      <AppShell />
+    </I18nProvider>
   );
 }

@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
 import type { ThemeSpec } from '../shared/themes';
@@ -33,6 +34,8 @@ export function CenterBlock({
   onPillarTitleChange,
   onSelectPillar,
 }: CenterBlockProps): JSX.Element {
+  const { t, getCategoryShortLabel } = useI18n();
+
   return (
     <SketchCard
       theme={theme}
@@ -46,17 +49,17 @@ export function CenterBlock({
             className="font-hand text-xl sm:text-2xl font-bold leading-tight"
             style={{ color: theme.ink }}
           >
-            Your 2027 Core — 8 Life Pillars
+            {t.center.heading}
           </h2>
           <p className="text-xs" style={{ color: theme.inkMuted }}>
-            Name a pillar or tap any tile to wake up its 8 daily habits.
+            {t.center.sub}
           </p>
         </div>
         <span
           className="text-xs font-semibold"
           style={{ color: theme.inkMuted }}
         >
-          Tap a tile to zoom in →
+          {t.center.zoomHint}
         </span>
       </div>
 
@@ -87,8 +90,8 @@ export function CenterBlock({
                   type="text"
                   value={state.subtitle}
                   onChange={(event) => onSubtitleChange(event.target.value)}
-                  placeholder="Year of Focus"
-                  aria-label="2027 private subtitle"
+                  placeholder={t.center.subtitlePlaceholder}
+                  aria-label={t.center.subtitleAria}
                   maxLength={42}
                   className="w-full bg-transparent text-center text-xs sm:text-sm font-semibold focus:outline-none border-b border-dashed pb-0.5"
                   style={{
@@ -100,7 +103,7 @@ export function CenterBlock({
                   className="mt-1 text-[10px] font-semibold"
                   style={{ color: theme.inkMuted }}
                 >
-                  private · local only
+                  {t.center.privateLocalOnly}
                 </span>
               </div>
             );
@@ -161,7 +164,7 @@ export function CenterBlock({
                       className="text-[10px] font-bold truncate hidden sm:inline"
                       style={{ color: theme.inkMuted }}
                     >
-                      {categorySpec.shortLabel}
+                      {getCategoryShortLabel(categorySpec.id)}
                     </span>
                   ) : null}
                 </div>
@@ -169,8 +172,8 @@ export function CenterBlock({
                 {isComplete ? (
                   <span
                     data-testid={`pillar-seal-${slot}`}
-                    aria-label={`Pillar ${slot + 1} complete, 8 of 8 habits`}
-                    title="8/8 Unlocked!"
+                    aria-label={t.center.pillarCompleteAria(slot + 1)}
+                    title={t.center.unlockedTitle}
                     className="font-hand inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0 -rotate-6"
                     style={{
                       backgroundColor: theme.accent,
@@ -199,8 +202,8 @@ export function CenterBlock({
                 onChange={(event) =>
                   onPillarTitleChange(slot, event.target.value)
                 }
-                placeholder={`Pillar ${slot + 1}...`}
-                aria-label={`Center pillar ${slot + 1} title`}
+                placeholder={t.center.pillarPlaceholder(slot + 1)}
+                aria-label={t.center.pillarAria(slot + 1)}
                 maxLength={40}
                 className="w-full bg-transparent text-center font-hand text-sm sm:text-base font-bold leading-tight my-1 focus:outline-none focus:underline"
                 style={{
@@ -212,7 +215,7 @@ export function CenterBlock({
               <button
                 type="button"
                 onClick={() => onSelectPillar(slot)}
-                aria-label={`Open pillar ${slot + 1} habits`}
+                aria-label={t.center.openHabitsAria(slot + 1)}
                 className="w-full sketch-pill py-0.5 px-2 text-[11px] font-bold transition-transform cursor-pointer hover:-translate-y-0.5"
                 style={{
                   backgroundColor: isComplete
@@ -235,7 +238,11 @@ export function CenterBlock({
                       : theme.dashedBorder,
                 }}
               >
-                {isComplete ? '8/8 Edit ↗' : filled > 0 ? 'Continue ↗' : 'Wake up ↗'}
+                {isComplete
+                  ? t.center.btnEditComplete
+                  : filled > 0
+                    ? t.center.btnContinue
+                    : t.center.btnWakeUp}
               </button>
             </div>
           );

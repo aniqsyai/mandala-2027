@@ -2,6 +2,7 @@ import { useState, type JSX } from 'react';
 import { StickmanArt } from '../components/stickmen/StickmanArt';
 import { ThemePicker } from '../components/ThemePicker';
 import { SketchCard, SketchPill } from '../components/ui/SketchFrame';
+import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID, EXAMPLE_CHART_2027 } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
 import type { ThemeSpec } from '../shared/themes';
@@ -40,19 +41,23 @@ export function HomePage({
   onTryExample,
   onGoInsights,
 }: HomePageProps): JSX.Element {
+  const { t, getCategoryLabel, getCategoryShortLabel, translateExampleText } = useI18n();
   // Default preview highlights "Daily Habits & Luck" (index 7) for the Ohtani nod
   const [selectedPillarIndex, setSelectedPillarIndex] = useState<number>(7);
 
   const selectedPillar = EXAMPLE_CHART_2027.pillars[selectedPillarIndex];
   const selectedCategory = CATEGORY_BY_ID.get(selectedPillar.categoryId);
   const sampleHabits = selectedPillar.habits
-    .map((habit) => habit.text.trim())
-    .filter((text) => text.length > 0)
+    .map((habit) => ({
+      text: translateExampleText(habit.text.trim(), habit.presetId),
+      raw: habit.text.trim(),
+    }))
+    .filter((item) => item.raw.length > 0)
     .slice(0, 3);
 
   const primaryCtaLabel = hasDraft
-    ? `Continue your chart (${totalHabits}/64) →`
-    : 'Start my 2027 chart →';
+    ? t.home.ctaContinue(totalHabits)
+    : t.home.ctaStart;
 
   const accentTextColor = theme.isDark ? '#1E2226' : '#FFFFFF';
 
@@ -63,10 +68,10 @@ export function HomePage({
         <div className="lg:col-span-6 space-y-5">
           <div className="flex flex-wrap items-center gap-2">
             <SketchPill theme={theme} tone="accent" active>
-              Japanese 9×9 Method · Made Calm
+              {t.home.pillMethod}
             </SketchPill>
             <SketchPill theme={theme} tone="muted">
-              No login · Free forever
+              {t.home.pillFree}
             </SketchPill>
           </div>
 
@@ -74,22 +79,22 @@ export function HomePage({
             className="font-hand text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.06] tracking-tight"
             style={{ color: theme.ink }}
           >
-            Turn 2027 into{' '}
+            {t.home.heroTitleBefore}
             <span className="sketch-underline" style={{ color: theme.accent }}>
-              64 tiny habits
+              {t.home.heroTitleAccent}
             </span>
-            .
+            {t.home.heroTitleAfter}
           </h1>
 
           <p
             className="text-base sm:text-lg leading-relaxed max-w-xl"
             style={{ color: theme.inkMuted }}
           >
-            A hand-drawn New Year planner built around the{' '}
-            <strong style={{ color: theme.ink }}>Mandala Chart</strong>. Instead
-            of dumping you into 81 tiny boxes, we start calm with one{' '}
-            <strong style={{ color: theme.ink }}>3×3 focus block</strong> at a
-            time — auto-saved privately in your browser.
+            {t.home.heroDescBefore}
+            <strong style={{ color: theme.ink }}>{t.home.heroDescChart}</strong>
+            {t.home.heroDescMiddle}
+            <strong style={{ color: theme.ink }}>{t.home.heroDescBlock}</strong>
+            {t.home.heroDescAfter}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -115,7 +120,7 @@ export function HomePage({
                 borderColor: theme.border,
               }}
             >
-              Try the 2027 Example
+              {t.home.ctaExample}
             </button>
           </div>
 
@@ -123,9 +128,9 @@ export function HomePage({
             className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm font-semibold pt-1"
             style={{ color: theme.inkMuted }}
           >
-            <span>✓ Auto-saved locally</span>
-            <span>✓ Zero custom text sent</span>
-            <span>✓ PNG, wallpaper &amp; A4 PDF</span>
+            <span>{t.home.trustLocal}</span>
+            <span>{t.home.trustZero}</span>
+            <span>{t.home.trustExport}</span>
           </div>
         </div>
 
@@ -143,17 +148,17 @@ export function HomePage({
                   className="font-hand text-lg sm:text-xl font-bold leading-none"
                   style={{ color: theme.ink }}
                 >
-                  Interactive 3×3 Preview
+                  {t.home.previewTitle}
                 </span>
                 <SketchPill theme={theme} tone="sage">
-                  Tap any tile
+                  {t.home.previewTapPill}
                 </SketchPill>
               </div>
               <span
                 className="text-xs font-semibold"
                 style={{ color: theme.inkMuted }}
               >
-                1 core · 8 life pillars
+                {t.home.previewMeta}
               </span>
             </div>
 
@@ -179,7 +184,7 @@ export function HomePage({
                         className="mt-1 text-[10px] sm:text-xs font-semibold leading-tight"
                         style={{ color: theme.inkMuted }}
                       >
-                        Steady Steps
+                        {t.home.previewCenterSub}
                       </span>
                     </div>
                   );
@@ -195,7 +200,10 @@ export function HomePage({
                     key={slot}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-label={`Preview pillar ${slot + 1}: ${pillar.title}`}
+                    aria-label={t.home.previewPillarAria(
+                      slot + 1,
+                      getCategoryLabel(pillar.categoryId)
+                    )}
                     onClick={() => setSelectedPillarIndex(slot)}
                     onMouseEnter={() => setSelectedPillarIndex(slot)}
                     className={`${
@@ -219,7 +227,7 @@ export function HomePage({
                       className="font-hand text-xs sm:text-sm font-bold leading-tight line-clamp-2"
                       style={{ color: theme.ink }}
                     >
-                      {category?.shortLabel ?? pillar.title}
+                      {category ? getCategoryShortLabel(category.id) : pillar.title}
                     </span>
                     <span
                       className="text-[10px] font-bold leading-none"
@@ -248,14 +256,14 @@ export function HomePage({
                     className="font-hand text-base sm:text-lg font-bold leading-tight"
                     style={{ color: theme.ink }}
                   >
-                    {selectedPillar.title}
+                    {getCategoryLabel(selectedPillar.categoryId)}
                   </span>
                   {selectedCategory ? (
                     <span
                       className="text-[11px] font-semibold"
                       style={{ color: theme.inkMuted }}
                     >
-                      · sample habits inside
+                      {t.home.previewSampleInside}
                     </span>
                   ) : null}
                 </div>
@@ -263,9 +271,9 @@ export function HomePage({
                   className="text-xs leading-snug space-y-0.5"
                   style={{ color: theme.inkMuted }}
                 >
-                  {sampleHabits.map((habitText) => (
-                    <li key={habitText} className="truncate">
-                      • {habitText}
+                  {sampleHabits.map((item) => (
+                    <li key={item.raw} className="truncate">
+                      • {item.text}
                     </li>
                   ))}
                 </ul>
@@ -280,7 +288,7 @@ export function HomePage({
                   borderColor: theme.border,
                 }}
               >
-                Open this pillar in Builder →
+                {t.home.previewOpenPillar}
               </button>
             </div>
           </SketchCard>
@@ -298,27 +306,24 @@ export function HomePage({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
             <div className="md:col-span-7 space-y-2">
               <SketchPill theme={theme} tone="gold" active>
-                Designed to feel calm
+                {t.home.whyPill}
               </SketchPill>
               <h2
                 id="why-3x3-heading"
                 className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
                 style={{ color: theme.ink }}
               >
-                Why start with 3×3 instead of 9×9?
+                {t.home.whyHeading}
               </h2>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                A blank 81-box grid looks intimidating on first load — so most
-                people quit before writing habit #1. Our builder opens in{' '}
-                <strong style={{ color: theme.ink }}>Focus 3×3</strong>: big,
-                readable cards with stickman doodles and 1-click starter habits.
-                Every cell mirrors automatically into the{' '}
-                <strong style={{ color: theme.ink }}>Full 9×9 Grid</strong>,
-                which is always one click away whenever you want the big
-                picture.
+                {t.home.whyBodyBefore}
+                <strong style={{ color: theme.ink }}>{t.home.whyBodyFocus}</strong>
+                {t.home.whyBodyMiddle}
+                <strong style={{ color: theme.ink }}>{t.home.whyBodyFull}</strong>
+                {t.home.whyBodyAfter}
               </p>
             </div>
             <div className="md:col-span-5 grid grid-cols-2 gap-3 text-center">
@@ -346,13 +351,13 @@ export function HomePage({
                   className="font-hand text-base font-bold leading-tight"
                   style={{ color: theme.ink }}
                 >
-                  Default: 3×3 Focus
+                  {t.home.whyCardFocusTitle}
                 </div>
                 <p
                   className="text-[11px] leading-snug"
                   style={{ color: theme.inkMuted }}
                 >
-                  Room to think. 1 pillar, 8 tiny steps.
+                  {t.home.whyCardFocusDesc}
                 </p>
               </div>
               <div
@@ -378,13 +383,13 @@ export function HomePage({
                   className="font-hand text-base font-bold leading-tight"
                   style={{ color: theme.ink }}
                 >
-                  Toggle: Full 9×9
+                  {t.home.whyCardFullTitle}
                 </div>
                 <p
                   className="text-[11px] leading-snug"
                   style={{ color: theme.inkMuted }}
                 >
-                  Ready anytime for review &amp; export.
+                  {t.home.whyCardFullDesc}
                 </p>
               </div>
             </div>
@@ -414,20 +419,20 @@ export function HomePage({
                   accent={theme.accent}
                   gold={theme.gold}
                   className="w-20 h-20 sm:w-24 sm:h-24"
-                  title="Stickman sweeping up tiny lucky habits"
+                  title={t.home.ohtaniStickmanTitle}
                 />
               </div>
             </div>
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <SketchPill theme={theme} tone="accent" active>
-                  The Shohei Ohtani Method
+                  {t.home.ohtaniPill}
                 </SketchPill>
                 <span
                   className="text-xs font-semibold"
                   style={{ color: theme.inkMuted }}
                 >
-                  Mandalart · Open Window 64
+                  {t.home.ohtaniMeta}
                 </span>
               </div>
               <h2
@@ -435,34 +440,32 @@ export function HomePage({
                 className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
                 style={{ color: theme.ink }}
               >
-                One high-school grid made famous worldwide
+                {t.home.ohtaniHeading}
               </h2>
               <p
                 className="text-sm sm:text-base leading-relaxed"
                 style={{ color: theme.ink }}
               >
-                Created in Japan by Yasuo Matsumura (and structured as{' '}
-                <em>Open Window 64</em> by Takashi Harada), the Mandala Chart
-                went viral because of <strong>Shohei Ohtani</strong>&apos;s high
-                school chart. Instead of writing one vague wish, he split his
-                goal into <strong>8 concrete pillars</strong> — and turned each
-                pillar into <strong>8 daily habits</strong>.
+                {t.home.ohtaniP1Before}
+                <em>{t.home.ohtaniP1Name}</em>
+                {t.home.ohtaniP1AfterName}
+                <strong>Shohei Ohtani</strong>
+                {t.home.ohtaniP1End}
+                <strong>{t.home.ohtaniP1Pillars}</strong>
+                {t.home.ohtaniP1Middle}
+                <strong>{t.home.ohtaniP1Habits}</strong>.
               </p>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                One of his pillars was literally{' '}
-                <strong style={{ color: theme.ink }}>&ldquo;Luck&rdquo;</strong>
-                , packed with tiny controllable actions like{' '}
-                <strong style={{ color: theme.ink }}>
-                  &ldquo;Pick up stray litter&rdquo;
-                </strong>{' '}
-                and{' '}
-                <strong style={{ color: theme.ink }}>
-                  &ldquo;Greet people warmly.&rdquo;
-                </strong>{' '}
-                You don&apos;t need to be a pro athlete to make 2027 clearer.
+                {t.home.ohtaniP2Before}
+                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Luck}</strong>
+                {t.home.ohtaniP2Mid1}
+                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Trash}</strong>
+                {t.home.ohtaniP2And}
+                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Greet}</strong>
+                {t.home.ohtaniP2End}
               </p>
             </div>
           </div>
@@ -477,14 +480,13 @@ export function HomePage({
             className="font-hand text-3xl sm:text-4xl font-bold leading-tight"
             style={{ color: theme.ink }}
           >
-            How it works in 3 calm steps
+            {t.home.stepsHeading}
           </h2>
           <p
             className="text-sm sm:text-base"
             style={{ color: theme.inkMuted }}
           >
-            Go from fuzzy New Year&apos;s resolution to a printable wall chart
-            in about 10 minutes.
+            {t.home.stepsSub}
           </p>
         </div>
 
@@ -501,7 +503,7 @@ export function HomePage({
                   className="font-hand text-2xl font-bold"
                   style={{ color: theme.accent }}
                 >
-                  1. Pick 8 pillars
+                  {t.home.step1Title}
                 </span>
                 <StickmanArt
                   kind="goal2027"
@@ -514,9 +516,9 @@ export function HomePage({
                 className="text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Fill the 8 boxes around <strong style={{ color: theme.ink }}>2027</strong>{' '}
-                with themes like Sleep, Career, Finances, or Luck — pick a
-                starter or write your own.
+                {t.home.step1Before}
+                <strong style={{ color: theme.ink }}>2027</strong>
+                {t.home.step1After}
               </p>
             </SketchCard>
           </li>
@@ -533,7 +535,7 @@ export function HomePage({
                   className="font-hand text-2xl font-bold"
                   style={{ color: theme.sage }}
                 >
-                  2. Focus one 3×3 block at a time
+                  {t.home.step2Title}
                 </span>
                 <StickmanArt
                   kind="celebrate"
@@ -546,9 +548,9 @@ export function HomePage({
                 className="text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Wake up empty pencil cells with your own habits or 1-click
-                starter chips. Hit <strong style={{ color: theme.ink }}>8/8</strong>{' '}
-                to stamp a vermilion seal on your core.
+                {t.home.step2Before}
+                <strong style={{ color: theme.ink }}>8/8</strong>
+                {t.home.step2After}
               </p>
             </SketchCard>
           </li>
@@ -565,7 +567,7 @@ export function HomePage({
                   className="font-hand text-2xl font-bold"
                   style={{ color: theme.gold }}
                 >
-                  3. Export &amp; pin your chart
+                  {t.home.step3Title}
                 </span>
                 <StickmanArt
                   kind="study_career"
@@ -578,11 +580,13 @@ export function HomePage({
                 className="text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Download a crisp{' '}
-                <strong style={{ color: theme.ink }}>Square PNG</strong>, a{' '}
-                <strong style={{ color: theme.ink }}>Phone Wallpaper</strong>{' '}
-                (with lock-screen clock room), or a printable{' '}
-                <strong style={{ color: theme.ink }}>A4 PDF</strong>.
+                {t.home.step3Before}
+                <strong style={{ color: theme.ink }}>{t.home.step3Square}</strong>
+                {t.home.step3Mid1}
+                <strong style={{ color: theme.ink }}>{t.home.step3Wall}</strong>
+                {t.home.step3Mid2}
+                <strong style={{ color: theme.ink }}>{t.home.step3Pdf}</strong>
+                {t.home.step3End}
               </p>
             </SketchCard>
           </li>
@@ -601,11 +605,10 @@ export function HomePage({
             className="font-hand text-2xl font-bold leading-tight"
             style={{ color: theme.ink }}
           >
-            Pick your paper mood
+            {t.home.themeHeading}
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
-            Every theme changes both the live app and your exported PNG/PDF. Try
-            one right now:
+            {t.home.themeSub}
           </p>
           <ThemePicker
             activeTheme={activeTheme}
@@ -625,20 +628,20 @@ export function HomePage({
               className="font-hand text-2xl font-bold leading-tight"
               style={{ color: theme.ink }}
             >
-              100% private by default
+              {t.home.privacyHeading}
             </h2>
             <SketchPill theme={theme} tone="sage">
-              Tag-only Trends
+              {t.home.privacyPill}
             </SketchPill>
           </div>
           <p className="text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
-            No accounts, no passwords, and no tracking cookies. Your personal
-            words stay strictly in your browser&apos;s{' '}
-            <code className="font-mono text-xs">localStorage</code>. Sharing to{' '}
-            <strong style={{ color: theme.ink }}>2027 Community Insights</strong>{' '}
-            is unchecked by default and only counts anonymous category tags —{' '}
-            <strong style={{ color: theme.ink }}>0 custom words</strong> are
-            ever sent.
+            {t.home.privacyBodyBefore}
+            <code className="font-mono text-xs">localStorage</code>
+            {t.home.privacyBodyMid1}
+            <strong style={{ color: theme.ink }}>{t.home.privacyBodyInsights}</strong>
+            {t.home.privacyBodyMid2}
+            <strong style={{ color: theme.ink }}>{t.home.privacyBodyZero}</strong>
+            {t.home.privacyBodyEnd}
           </p>
         </SketchCard>
       </section>
@@ -655,14 +658,13 @@ export function HomePage({
             className="font-hand text-3xl sm:text-4xl font-bold leading-tight"
             style={{ color: theme.ink }}
           >
-            Ready to sketch your 2027?
+            {t.home.closingHeading}
           </h2>
           <p
             className="text-sm sm:text-base max-w-xl mx-auto"
             style={{ color: theme.inkMuted }}
           >
-            Start with one 3×3 block today, finish the rest at your own pace,
-            and see which habits others are choosing for 2027.
+            {t.home.closingSub}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
@@ -687,7 +689,7 @@ export function HomePage({
                 borderColor: theme.border,
               }}
             >
-              See 2027 Insights →
+              {t.home.closingInsights}
             </button>
           </div>
         </SketchCard>

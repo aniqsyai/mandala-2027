@@ -5,6 +5,7 @@ import {
   SketchPill,
   SketchProgressBar,
 } from '../components/ui/SketchFrame';
+import { useI18n } from '../i18n/I18nContext';
 import { PILLAR_CATEGORIES } from '../shared/catalog';
 import { THEMES, THEME_LIST, type ThemeSpec } from '../shared/themes';
 import type { CategoryId, InsightsResponse, ThemeId } from '../shared/types';
@@ -37,7 +38,10 @@ function isValidInsightsResponse(value: unknown): value is InsightsResponse {
   );
 }
 
-function formatUpdatedAt(isoString: string | undefined): string | null {
+function formatUpdatedAt(
+  isoString: string | undefined,
+  localeTag?: string
+): string | null {
   if (!isoString) {
     return null;
   }
@@ -46,7 +50,7 @@ function formatUpdatedAt(isoString: string | undefined): string | null {
     return null;
   }
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(localeTag, {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
@@ -76,6 +80,8 @@ export function InsightsPage({
   theme,
   onGoBuilder,
 }: InsightsPageProps): JSX.Element {
+  const { locale, t, getCategoryLabel, getPresetLabel, getThemeName, getThemeTagline } =
+    useI18n();
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
@@ -248,7 +254,7 @@ export function InsightsPage({
                 className="font-hand text-2xl font-bold"
                 style={{ color: theme.ink }}
               >
-                Sketching live 2027 community trends...
+                {t.insights.loadingText}
               </p>
               <div
                 className="sketch-pill h-4 w-2/3 animate-pulse"
@@ -348,29 +354,25 @@ export function InsightsPage({
               accent={theme.accent}
               gold={theme.gold}
               className="h-32 w-32 shrink-0 sm:h-36 sm:w-36"
-              title="Tired stickman beside an overheating counter"
+              title={t.insights.tiredStickmanTitle}
             />
             <div className="space-y-3">
               <SketchPill theme={theme} tone="gold">
-                {isQuota ? 'Daily counter limit reached' : 'Insights temporarily offline'}
+                {isQuota ? t.insights.quotaPill : t.insights.offlinePill}
               </SketchPill>
 
               <h1
                 className="font-hand text-3xl font-bold leading-tight sm:text-4xl"
                 style={{ color: theme.ink }}
               >
-                {isQuota
-                  ? 'Too many 2027 dreamers today—check back after midnight UTC!'
-                  : 'Community Insights is catching its breath'}
+                {isQuota ? t.insights.quotaHeading : t.insights.offlineHeading}
               </h1>
 
               <p
                 className="text-sm leading-relaxed sm:text-base"
                 style={{ color: theme.inkMuted }}
               >
-                {isQuota
-                  ? 'Our free community counter hit its daily capacity for now. Good news: your 9×9 Mandala Builder and PNG / Wallpaper / A4 PDF exports work 100% locally in your browser.'
-                  : "We couldn't reach the live 2027 trends right now—you may be offline or the counter is briefly unavailable. Your Mandala Builder and exports still work 100% locally!"}
+                {isQuota ? t.insights.quotaBody : t.insights.offlineBody}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2 sm:justify-start">
@@ -380,7 +382,7 @@ export function InsightsPage({
                   className="sketch-btn font-hand px-5 py-2 text-lg font-bold"
                   style={primaryButtonStyle}
                 >
-                  Build My 2027 Chart
+                  {t.insights.buildChartBtn}
                 </button>
                 <button
                   type="button"
@@ -388,7 +390,7 @@ export function InsightsPage({
                   className="sketch-btn px-4 py-2 text-sm font-semibold"
                   style={secondaryButtonStyle}
                 >
-                  Try Again
+                  {t.insights.tryAgain}
                 </button>
               </div>
             </div>
@@ -400,7 +402,10 @@ export function InsightsPage({
 
   const totalCharts = data.totalCharts;
   const isEarlyLaunch = totalCharts < EARLY_LAUNCH_THRESHOLD;
-  const formattedUpdated = formatUpdatedAt(data.updatedAt);
+  const formattedUpdated = formatUpdatedAt(
+    data.updatedAt,
+    locale === 'bm' ? 'ms-MY' : undefined
+  );
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
@@ -419,16 +424,16 @@ export function InsightsPage({
               accent={theme.accent}
               gold={theme.gold}
               className="h-24 w-24 shrink-0 sm:h-28 sm:w-28"
-              title="Stickman planting a 2027 flag on a mountain peak"
+              title={t.insights.goalStickmanTitle}
             />
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <SketchPill theme={theme} tone="sage">
-                  100% tag-based · zero personal text stored
+                  {t.insights.tagBadge}
                 </SketchPill>
                 {formattedUpdated ? (
                   <SketchPill theme={theme} tone="muted">
-                    Updated {formattedUpdated}
+                    {t.insights.updatedLabel(formattedUpdated)}
                   </SketchPill>
                 ) : null}
               </div>
@@ -437,18 +442,14 @@ export function InsightsPage({
                 className="font-hand text-3xl font-bold leading-tight sm:text-4xl"
                 style={{ color: theme.ink }}
               >
-                {totalCharts.toLocaleString()}{' '}
-                {totalCharts === 1 ? 'person has' : 'people have'} mapped their
-                2027
+                {t.insights.headlineCount(totalCharts)}
               </h1>
 
               <p
                 className="max-w-xl text-sm leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Anonymous community trends from visitors who opted in while
-                building their 9×9 Mandala Chart. Custom resolutions stay
-                strictly private on each person&apos;s device.
+                {t.insights.headlineSub}
               </p>
             </div>
           </div>
@@ -460,7 +461,7 @@ export function InsightsPage({
               className="sketch-btn font-hand px-4 py-2 text-lg font-bold"
               style={primaryButtonStyle}
             >
-              Build Your 2027 Chart
+              {t.insights.buildYourChart}
             </button>
             <button
               type="button"
@@ -469,7 +470,7 @@ export function InsightsPage({
               className="sketch-btn px-3.5 py-1.5 text-xs font-semibold"
               style={secondaryButtonStyle}
             >
-              {isRefreshing ? 'Refreshing...' : '↻ Refresh'}
+              {isRefreshing ? t.insights.refreshing : t.insights.refresh}
             </button>
           </div>
         </div>
@@ -492,22 +493,22 @@ export function InsightsPage({
                 accent={theme.accent}
                 gold={theme.gold}
                 className="h-24 w-24 shrink-0"
-                title="Friendly stickman waving beside a blank 2027 grid"
+                title={t.insights.emptyStickmanTitle}
               />
               <div className="space-y-1.5">
                 <h2
                   className="font-hand text-2xl font-bold leading-snug"
                   style={{ color: theme.ink }}
                 >
-                  You&apos;re early to the 2027 sketchbook!
+                  {t.insights.earlyHeading}
                 </h2>
                 <p
                   className="max-w-lg text-sm leading-relaxed"
                   style={{ color: theme.inkMuted }}
                 >
                   {totalCharts === 0
-                    ? '0 charts shared so far — we never fake numbers. Map your 2027 pillars and opt in to become contributor #1!'
-                    : `Only ${totalCharts} ${totalCharts === 1 ? 'chart' : 'charts'} shared so far — every bar below is a real live count, never faked. Add your anonymous tags to help shape 2027 trends!`}
+                    ? t.insights.earlyZero
+                    : t.insights.earlySome(totalCharts)}
                 </p>
               </div>
             </div>
@@ -518,7 +519,7 @@ export function InsightsPage({
               className="sketch-btn font-hand shrink-0 px-4 py-2 text-lg font-bold"
               style={primaryButtonStyle}
             >
-              Be Among the First
+              {t.insights.earlyBtn}
             </button>
           </div>
         </SketchCard>
@@ -539,15 +540,14 @@ export function InsightsPage({
                 className="font-hand text-2xl font-bold sm:text-3xl"
                 style={{ color: theme.ink }}
               >
-                Top 2027 Pillars
+                {t.insights.topPillarsHeading}
               </h2>
               <p className="text-xs sm:text-sm" style={{ color: theme.inkMuted }}>
-                Click any pillar to expand the most-picked starter habits under
-                it.
+                {t.insights.topPillarsSub}
               </p>
             </div>
             <SketchPill theme={theme} tone="muted">
-              {PILLAR_CATEGORIES.length} categories
+              {t.insights.categoriesCount(PILLAR_CATEGORIES.length)}
             </SketchPill>
           </div>
 
@@ -628,7 +628,7 @@ export function InsightsPage({
                         theme={theme}
                         value={percent}
                         max={100}
-                        label={category.label}
+                        label={getCategoryLabel(category.id)}
                         showValueText={`${percent}% · ${count.toLocaleString()}`}
                         color={barColor}
                         height="md"
@@ -647,7 +647,7 @@ export function InsightsPage({
                         color: isExpanded ? theme.ink : theme.inkMuted,
                       }}
                     >
-                      {isExpanded ? 'Hide ▴' : 'Habits ▾'}
+                      {isExpanded ? t.insights.hideBtn : t.insights.habitsBtn}
                     </span>
                   </button>
 
@@ -667,15 +667,18 @@ export function InsightsPage({
                           className="font-hand text-lg font-bold"
                           style={{ color: theme.ink }}
                         >
-                          Top starter habits in {category.label}
+                          {t.insights.topStarterIn(getCategoryLabel(category.id))}
                         </h3>
                         <span
                           className="text-xs font-medium"
                           style={{ color: theme.inkMuted }}
                         >
                           {chosenPresets.length > 0
-                            ? `${chosenPresets.length} of ${category.presets.length} starter chips picked`
-                            : 'Starter chip tallies'}
+                            ? t.insights.pickedRatio(
+                                chosenPresets.length,
+                                category.presets.length
+                              )
+                            : t.insights.starterTallies}
                         </span>
                       </div>
 
@@ -696,7 +699,7 @@ export function InsightsPage({
                                   theme={theme}
                                   value={item.count}
                                   max={Math.max(1, maxPresetCount)}
-                                  label={item.preset.label}
+                                  label={getPresetLabel(item.preset.id)}
                                   showValueText={`${item.count.toLocaleString()} (${presetPctOfCharts}%)`}
                                   color={theme.sage}
                                   height="sm"
@@ -711,9 +714,7 @@ export function InsightsPage({
                             className="text-xs leading-relaxed"
                             style={{ color: theme.inkMuted }}
                           >
-                            No starter habit chips logged under this pillar yet
-                            — visitors may have written private custom habits
-                            (which stay strictly on their device).
+                            {t.insights.noStarterYet}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {category.presets.map((preset) => (
@@ -722,7 +723,7 @@ export function InsightsPage({
                                 theme={theme}
                                 tone="muted"
                               >
-                                {preset.label}
+                                {getPresetLabel(preset.id)}
                               </SketchPill>
                             ))}
                           </div>
@@ -750,10 +751,10 @@ export function InsightsPage({
                 className="font-hand text-2xl font-bold"
                 style={{ color: theme.ink }}
               >
-                Favorite Visual Themes
+                {t.insights.themesHeading}
               </h2>
               <p className="text-xs sm:text-sm" style={{ color: theme.inkMuted }}>
-                Which sketchbook style people picked for 2027.
+                {t.insights.themesSub}
               </p>
             </div>
 
@@ -796,7 +797,7 @@ export function InsightsPage({
                         theme={theme}
                         value={percent}
                         max={100}
-                        label={spec.name}
+                        label={getThemeName(spec.id)}
                         showValueText={`${percent}% · ${count.toLocaleString()}`}
                         color={barColor}
                         height="sm"
@@ -805,7 +806,7 @@ export function InsightsPage({
                         className="text-[11px] leading-snug"
                         style={{ color: theme.inkMuted }}
                       >
-                        {spec.tagline}
+                        {getThemeTagline(spec.id)}
                       </p>
                     </div>
                   </div>
@@ -824,24 +825,15 @@ export function InsightsPage({
               className="font-hand text-xl font-bold"
               style={{ color: theme.ink }}
             >
-              Why these trends stay private
+              {t.insights.whyPrivateHeading}
             </h3>
             <ul
               className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed"
               style={{ color: theme.inkMuted }}
             >
-              <li>
-                Only opt-in allowlisted pillar tags, starter habit IDs, and
-                theme choices are tallied.
-              </li>
-              <li>
-                Anything custom you type stays 100% in your own browser&apos;s
-                localStorage.
-              </li>
-              <li>
-                Counts refresh every 60 seconds so the free counter stays fast
-                for everyone.
-              </li>
+              <li>{t.insights.whyPrivate1}</li>
+              <li>{t.insights.whyPrivate2}</li>
+              <li>{t.insights.whyPrivate3}</li>
             </ul>
             <button
               type="button"
@@ -849,7 +841,7 @@ export function InsightsPage({
               className="sketch-btn w-full py-2 text-xs font-semibold"
               style={secondaryButtonStyle}
             >
-              Open 9×9 Mandala Builder →
+              {t.insights.openBuilderBtn}
             </button>
           </SketchCard>
         </div>

@@ -1,6 +1,13 @@
+import { bm } from '../i18n/bm';
+import { en, type Locale } from '../i18n/en';
 import { countBlockFilled, countTotalHabits } from '../shared/chartState';
 import { THEMES } from '../shared/themes';
 import type { ExportFormat, MandalaChartState, ThemeSpec } from '../shared/types';
+
+const CANVAS_COPY = {
+  en: en.canvas,
+  bm: bm.canvas,
+} as const;
 
 export interface ExportLayout {
   width: number;
@@ -14,6 +21,7 @@ export interface ExportLayout {
 
 export interface ExportOptions {
   forcePrintZine?: boolean;
+  locale?: Locale;
 }
 
 /**
@@ -34,21 +42,6 @@ const RING_OFFSETS: ReadonlyArray<readonly [number, number]> = [
 const HAND_FONT = "'Patrick Hand', 'Kalam', 'Comic Sans MS', cursive";
 const BODY_FONT =
   "'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-
-const MONTH_LABELS = [
-  'JAN',
-  'FEB',
-  'MAR',
-  'APR',
-  'MAY',
-  'JUN',
-  'JUL',
-  'AUG',
-  'SEP',
-  'OCT',
-  'NOV',
-  'DEC',
-] as const;
 
 export function computeExportLayout(format: ExportFormat): ExportLayout {
   switch (format) {
@@ -489,10 +482,12 @@ function drawHeader(
   state: MandalaChartState,
   layout: ExportLayout,
   format: ExportFormat,
-  theme: ThemeSpec
+  theme: ThemeSpec,
+  locale: Locale
 ): void {
+  const copy = CANVAS_COPY[locale];
   const yearLabel = state.yearLabel.trim() || '2027';
-  const titleText = `${yearLabel} Mandala Chart`;
+  const titleText = copy.chartTitle(yearLabel);
   const subtitleText = state.subtitle.trim();
   const centerX = layout.width / 2;
   const scale = layout.gridSize / 1440;
@@ -970,8 +965,10 @@ function drawMandalaGrid(
 function drawA4CheckinStrip(
   ctx: CanvasRenderingContext2D,
   layout: ExportLayout,
-  theme: ThemeSpec
+  theme: ThemeSpec,
+  locale: Locale
 ): void {
+  const copy = CANVAS_COPY[locale];
   const stripTop = layout.gridY + layout.gridSize + 68;
   const { gridX, gridSize } = layout;
 
@@ -980,7 +977,7 @@ function drawA4CheckinStrip(
   ctx.font = `700 22px ${HAND_FONT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('2027 MONTHLY CHECK-INS:', gridX, stripTop);
+  ctx.fillText(copy.monthlyCheckins, gridX, stripTop);
 
   // Subtle horizontal sketch rule
   ctx.strokeStyle = theme.dashedBorder;
@@ -988,10 +985,10 @@ function drawA4CheckinStrip(
   drawSketchyLine(ctx, gridX + 270, stripTop, gridX + gridSize, stripTop, 404, 1.8);
 
   const boxRowY = stripTop + 34;
-  const colW = gridSize / MONTH_LABELS.length;
+  const colW = gridSize / copy.months.length;
   const boxSize = 36;
 
-  for (let i = 0; i < MONTH_LABELS.length; i++) {
+  for (let i = 0; i < copy.months.length; i++) {
     const cx = gridX + i * colW + colW / 2;
     drawSketchyRect(ctx, cx - boxSize / 2, boxRowY, boxSize, boxSize, {
       fill: theme.cardBg,
@@ -1005,7 +1002,7 @@ function drawA4CheckinStrip(
     ctx.font = `700 16px ${BODY_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(MONTH_LABELS[i], cx, boxRowY + boxSize + 10);
+    ctx.fillText(copy.months[i], cx, boxRowY + boxSize + 10);
   }
 
   ctx.restore();
@@ -1016,8 +1013,10 @@ function drawFooter(
   state: MandalaChartState,
   layout: ExportLayout,
   format: ExportFormat,
-  theme: ThemeSpec
+  theme: ThemeSpec,
+  locale: Locale
 ): void {
+  const copy = CANVAS_COPY[locale];
   const totalHabits = countTotalHabits(state);
   const fontSize = format === 'wallpaper-png' ? 18 : format === 'square-png' ? 24 : 20;
 
@@ -1029,14 +1028,14 @@ function drawFooter(
 
   ctx.textAlign = 'left';
   ctx.fillText(
-    `${state.yearLabel.trim() || '2027'} Mandala Chart · 9×9 Open Window 64`,
+    copy.footerLeft(state.yearLabel.trim() || '2027'),
     layout.gridX,
     layout.footerY
   );
 
   ctx.textAlign = 'right';
   ctx.fillText(
-    `${totalHabits}/64 habits mapped`,
+    copy.footerRight(totalHabits),
     layout.gridX + layout.gridSize,
     layout.footerY
   );
@@ -1066,16 +1065,17 @@ export function renderChartToCanvas(
   const effectiveTheme = options?.forcePrintZine
     ? THEMES.zine
     : (THEMES[state.theme] ?? THEMES.notebook);
+  const locale: Locale = options?.locale === 'bm' ? 'bm' : 'en';
 
   drawPaperBackground(ctx, layout, effectiveTheme);
-  drawHeader(ctx, state, layout, format, effectiveTheme);
+  drawHeader(ctx, state, layout, format, effectiveTheme, locale);
   drawMandalaGrid(ctx, state, layout, effectiveTheme);
 
   if (format === 'a4-pdf') {
-    drawA4CheckinStrip(ctx, layout, effectiveTheme);
+    drawA4CheckinStrip(ctx, layout, effectiveTheme, locale);
   }
 
-  drawFooter(ctx, state, layout, format, effectiveTheme);
+  drawFooter(ctx, state, layout, format, effectiveTheme, locale);
 
   return canvas;
 }

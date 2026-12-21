@@ -1,4 +1,5 @@
 import { useEffect, type JSX } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import type { ThemeSpec } from '../shared/themes';
 import { StickmanArt } from './stickmen/StickmanArt';
 import { SketchCard, SketchPill } from './ui/SketchFrame';
@@ -16,6 +17,8 @@ export function HowItWorksModal({
   theme,
   onLoadExample,
 }: HowItWorksModalProps): JSX.Element | null {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) {
       return;
@@ -60,7 +63,7 @@ export function HowItWorksModal({
                 accent={theme.accent}
                 gold={theme.gold}
                 className="w-14 h-14 shrink-0"
-                title="Stickman sweeping up tiny lucky habits"
+                title={t.howModal.stickmanTitle}
               />
               <div>
                 <h2
@@ -68,17 +71,17 @@ export function HowItWorksModal({
                   className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
                   style={{ color: theme.ink }}
                 >
-                  What is a 9×9 Mandala Chart?
+                  {t.howModal.title}
                 </h2>
                 <p className="text-xs sm:text-sm" style={{ color: theme.inkMuted }}>
-                  Turn one fuzzy New Year wish into 64 concrete tiny steps.
+                  {t.howModal.subtitle}
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close how it works"
+              aria-label={t.howModal.closeAria}
               className="sketch-btn px-2.5 py-1 text-sm font-bold leading-none shrink-0"
               style={{
                 backgroundColor: theme.cardBg,
@@ -99,23 +102,29 @@ export function HowItWorksModal({
           >
             <div className="flex items-center gap-2 flex-wrap">
               <SketchPill theme={theme} tone="accent" active>
-                The Shohei Ohtani Method
+                {t.howModal.methodPill}
               </SketchPill>
               <span className="text-xs font-semibold" style={{ color: theme.inkMuted }}>
-                Mandalart · Open Window 64
+                {t.howModal.methodMeta}
               </span>
             </div>
             <p className="text-xs sm:text-sm leading-relaxed" style={{ color: theme.ink }}>
-              Created in Japan by Yasuo Matsumura and popularized worldwide by{' '}
-              <strong>Shohei Ohtani</strong> in high school, the 9×9 Mandala Chart
-              splits one big centerpiece goal into <strong>8 pillars</strong>, then
-              explodes each pillar into <strong>8 concrete habits</strong>.
+              {t.howModal.p1Before}
+              <strong>Shohei Ohtani</strong>
+              {t.howModal.p1Mid1}
+              <strong>{t.howModal.p1Pillars}</strong>
+              {t.howModal.p1Mid2}
+              <strong>{t.howModal.p1Habits}</strong>
+              {t.howModal.p1End}
             </p>
             <p className="text-xs sm:text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
-              Ohtani famously made <em>&ldquo;Luck&rdquo;</em> one of his 8 pillars—and
-              included habits like <strong>&ldquo;Pick up trash&rdquo;</strong> and{' '}
-              <strong>&ldquo;Greet people warmly&rdquo;</strong> so he could build his
-              own luck every single day.
+              {t.howModal.p2Before}
+              <em>{t.howModal.p2Luck}</em>
+              {t.howModal.p2Mid1}
+              <strong>{t.howModal.p2Trash}</strong>
+              {t.howModal.p2And}
+              <strong>{t.howModal.p2Greet}</strong>
+              {t.howModal.p2End}
             </p>
           </SketchCard>
 
@@ -129,11 +138,12 @@ export function HowItWorksModal({
                 className="font-hand text-base font-bold"
                 style={{ color: theme.accent }}
               >
-                1. Pick 8 pillars
+                {t.howModal.step1Title}
               </span>
               <p className="text-xs leading-snug" style={{ color: theme.inkMuted }}>
-                Fill the 8 boxes around <strong>2027</strong>. Each pillar mirrors live
-                into its own outer 3×3 block.
+                {t.howModal.step1Before}
+                <strong>2027</strong>
+                {t.howModal.step1After}
               </p>
             </li>
             <li
@@ -144,11 +154,12 @@ export function HowItWorksModal({
                 className="font-hand text-base font-bold"
                 style={{ color: theme.sage }}
               >
-                2. Wake up 64 cells
+                {t.howModal.step2Title}
               </span>
               <p className="text-xs leading-snug" style={{ color: theme.inkMuted }}>
-                Type your own steps or tap starter chips. Completing{' '}
-                <strong>8/8</strong> unlocks a vermilion seal!
+                {t.howModal.step2Before}
+                <strong>8/8</strong>
+                {t.howModal.step2After}
               </p>
             </li>
             <li
@@ -159,11 +170,10 @@ export function HowItWorksModal({
                 className="font-hand text-base font-bold"
                 style={{ color: theme.gold }}
               >
-                3. Keep &amp; export
+                {t.howModal.step3Title}
               </span>
               <p className="text-xs leading-snug" style={{ color: theme.inkMuted }}>
-                Auto-saved locally in your browser. Export as a Square PNG, Phone
-                Wallpaper, or printable A4 PDF.
+                {t.howModal.step3Body}
               </p>
             </li>
           </ol>
@@ -177,9 +187,8 @@ export function HowItWorksModal({
               color: theme.inkMuted,
             }}
           >
-            <strong style={{ color: theme.ink }}>100% private by default:</strong> No
-            accounts, no cloud storage of your words. Only anonymous category tags are
-            counted in 2027 Insights if you explicitly opt in.
+            <strong style={{ color: theme.ink }}>{t.howModal.privacyStrong}</strong>
+            {t.howModal.privacyBody}
           </div>
 
           {/* Footer buttons */}
@@ -198,7 +207,7 @@ export function HowItWorksModal({
                   borderColor: theme.border,
                 }}
               >
-                Try the 2027 Example
+                {t.howModal.tryExample}
               </button>
             ) : null}
             <button
@@ -211,7 +220,7 @@ export function HowItWorksModal({
                 borderColor: theme.border,
               }}
             >
-              Got it, let&apos;s map 2027!
+              {t.howModal.gotIt}
             </button>
           </div>
         </SketchCard>
