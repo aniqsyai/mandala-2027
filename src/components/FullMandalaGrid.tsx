@@ -164,16 +164,19 @@ export function FullMandalaGrid({
                           )}
                         </div>
 
-                        <input
-                          type="text"
+                        <textarea
+                          rows={2}
                           value={pillar.title}
                           onChange={(event) =>
-                            onPillarTitleChange(cellSlot, event.target.value)
+                            onPillarTitleChange(
+                              cellSlot,
+                              event.target.value.replace(/\r?\n/g, ' ')
+                            )
                           }
                           placeholder={`Pillar ${cellSlot + 1}`}
                           aria-label={`Center pillar ${cellSlot + 1} title`}
                           maxLength={40}
-                          className="w-full bg-transparent text-center font-hand text-sm font-bold leading-tight focus:outline-none focus:underline"
+                          className="w-full resize-none overflow-hidden bg-transparent text-center font-hand text-[13px] font-bold leading-tight focus:outline-none focus:underline"
                           style={{ color: theme.ink }}
                         />
 
@@ -272,16 +275,19 @@ export function FullMandalaGrid({
                               : theme.dashedBorder,
                         }}
                       >
-                        <input
-                          type="text"
+                        <textarea
+                          rows={2}
                           value={pillar.title}
                           onChange={(event) =>
-                            onPillarTitleChange(blockSlot, event.target.value)
+                            onPillarTitleChange(
+                              blockSlot,
+                              event.target.value.replace(/\r?\n/g, ' ')
+                            )
                           }
                           placeholder={`Pillar ${blockSlot + 1}`}
                           aria-label={`Outer block ${blockSlot + 1} center title`}
                           maxLength={40}
-                          className="w-full bg-transparent text-center font-hand text-sm font-bold leading-tight focus:outline-none focus:underline"
+                          className="w-full resize-none overflow-hidden bg-transparent text-center font-hand text-[13px] font-bold leading-tight focus:outline-none focus:underline"
                           style={{ color: theme.ink }}
                         />
                       </div>
