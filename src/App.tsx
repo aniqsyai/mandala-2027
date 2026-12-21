@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { ExportModal } from './components/ExportModal';
 import { Header, type AppRoute } from './components/Header';
 import { HowItWorksModal } from './components/HowItWorksModal';
+import type { ActiveBlockId } from './components/MiniMapNav';
 import { BuilderPage } from './pages/BuilderPage';
+import { HomePage } from './pages/HomePage';
 import { InsightsPage } from './pages/InsightsPage';
 import { EXAMPLE_CHART_2027 } from './shared/catalog';
 import {
   applyStarterPreset,
   clearContributedReceipt,
+  countBlockFilled,
   countTotalHabits,
   createEmptyChart,
   hasContributedReceipt,
@@ -22,10 +25,28 @@ import type { CategoryId, MandalaChartState, ThemeId } from './shared/types';
 
 function readRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') {
-    return 'builder';
+    return 'home';
   }
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  return path === '/insights' ? 'insights' : 'builder';
+  if (path === '/builder') {
+    return 'builder';
+  }
+  if (path === '/insights') {
+    return 'insights';
+  }
+  return 'home';
+}
+
+function hasAnyDraftContent(state: MandalaChartState): boolean {
+  if (state.subtitle.trim().length > 0) {
+    return true;
+  }
+  return state.pillars.some(
+    (pillar) =>
+      pillar.title.trim().length > 0 ||
+      pillar.categoryId !== 'other' ||
+      countBlockFilled(pillar) > 0
+  );
 }
 
 function cloneExampleChart(theme: ThemeId): MandalaChartState {
@@ -44,6 +65,7 @@ export default function App(): JSX.Element {
     loadChartFromStorage()
   );
   const [route, setRoute] = useState<AppRoute>(readRouteFromLocation);
+  const [builderInitialBlock, setBuilderInitialBlock] = useState<ActiveBlockId>('center');
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const [exportOpen, setExportOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
@@ -54,6 +76,7 @@ export default function App(): JSX.Element {
   const isFirstRenderRef = useRef(true);
   const theme = THEMES[state.theme] ?? THEMES.notebook;
   const totalHabits = useMemo(() => countTotalHabits(state), [state]);
+  const hasDraft = useMemo(() => hasAnyDraftContent(state), [state]);
 
   // Client-side SPA routing via popstate
   useEffect(() => {
@@ -65,7 +88,12 @@ export default function App(): JSX.Element {
   }, []);
 
   const navigate = useCallback((nextRoute: AppRoute) => {
-    const targetPath = nextRoute === 'insights' ? '/insights' : '/';
+    const targetPath =
+      nextRoute === 'insights'
+        ? '/insights'
+        : nextRoute === 'builder'
+          ? '/builder'
+          : '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -135,6 +163,22 @@ export default function App(): JSX.Element {
     setSaveStatus('saved');
   }, []);
 
+  const handleStartBuilder = useCallback(
+    (initialBlock: ActiveBlockId = 'center') => {
+      setBuilderInitialBlock(initialBlock);
+      navigate('builder');
+    },
+    [navigate]
+  );
+
+  const handleTryExampleFromHome = useCallback(() => {
+    if (!hasDraft) {
+      handleLoadExample();
+    }
+    setBuilderInitialBlock('center');
+    navigate('builder');
+  }, [hasDraft, handleLoadExample, navigate]);
+
   const handleClearChart = useCallback(() => {
     clearContributedReceipt();
     setHasContributed(false);
@@ -179,10 +223,21 @@ export default function App(): JSX.Element {
       />
 
       <main className="flex-1">
-        {route === 'insights' ? (
+        {route === 'home' ? (
+          <HomePage
+            theme={theme}
+            activeTheme={state.theme}
+            totalHabits={totalHabits}
+            hasDraft={hasDraft}
+            onSelectTheme={handleSelectTheme}
+            onStartBuilder={handleStartBuilder}
+            onTryExample={handleTryExampleFromHome}
+            onGoInsights={() => navigate('insights')}
+          />
+        ) : route === 'insights' ? (
           <InsightsPage
             theme={theme}
-            onGoBuilder={() => navigate('builder')}
+            onGoBuilder={() => handleStartBuilder('center')}
           />
         ) : (
           <BuilderPage
@@ -190,6 +245,7 @@ export default function App(): JSX.Element {
             theme={theme}
             saveStatus={saveStatus}
             hasContributed={hasContributed}
+            initialBlock={builderInitialBlock}
             onSelectTheme={handleSelectTheme}
             onSubtitleChange={handleSubtitleChange}
             onPillarTitleChange={handlePillarTitleChange}

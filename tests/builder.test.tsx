@@ -6,7 +6,7 @@ import { RECEIPT_KEY, STORAGE_KEY } from '../src/shared/chartState';
 describe('Mandala 2027 Builder UI & App Shell', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    window.history.replaceState({}, '', '/');
+    window.history.replaceState({}, '', '/builder');
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
@@ -40,8 +40,25 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     expect(root.className).toContain('paper-notebook');
   });
 
+  it('defaults to Focus 3x3 + MiniMapNav on desktop viewports too, and supports switching to Full 9x9 Grid', () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole('navigation', { name: /Mandala 3x3 block navigator/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Your 2027 Core/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Full 9×9 Grid/i }));
+    expect(
+      screen.getByRole('region', { name: /Full 9 by 9 Mandala Chart/i })
+    ).toBeInTheDocument();
+  });
+
   it('mirrors pillar titles bidirectionally between the center block and outer 3x3 blocks in Full 9x9 Grid', () => {
     render(<App />);
+
+    // Desktop defaults to Focus 3x3, so switch to Full 9x9 Grid first
+    fireEvent.click(screen.getByRole('button', { name: /Full 9×9 Grid/i }));
 
     const centerPillar1 = screen.getByLabelText('Center pillar 1 title') as HTMLInputElement;
     const outerPillar1 = screen.getByLabelText('Outer block 1 center title') as HTMLInputElement;
@@ -58,8 +75,8 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
   it('wakes up empty cells on starter chip click and triggers 8/8 UNLOCKED celebration + vermilion center seal', () => {
     render(<App />);
 
-    // Zoom into pillar 1 from the full 9x9 grid
-    fireEvent.click(screen.getByRole('button', { name: /Zoom pillar 1/i }));
+    // Open pillar 1 directly from the Focus 3x3 center block
+    fireEvent.click(screen.getByRole('button', { name: /Open pillar 1 habits/i }));
 
     // Select the Better Sleep category tag
     fireEvent.click(screen.getByRole('button', { name: /Better Sleep/i }));
@@ -153,7 +170,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     render(<App />);
 
     // Type custom private text + pick a category
-    fireEvent.click(screen.getByRole('button', { name: /Zoom pillar 1/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Open pillar 1 habits/i }));
     fireEvent.click(screen.getByRole('button', { name: /Better Sleep/i }));
     fireEvent.change(screen.getByLabelText('Pillar 1 title'), {
       target: { value: 'TOP_SECRET_SLEEP_TITLE' },
@@ -188,7 +205,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     expect(screen.getByText(/Counted in 2027 Trends/i)).toBeInTheDocument();
   });
 
-  it('opens How It Works & Export modals and navigates between / and /insights via pushState', async () => {
+  it('opens How It Works & Export modals and navigates between /, /builder, and /insights via pushState', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -216,7 +233,13 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
 
+    window.history.replaceState({}, '', '/');
     render(<App />);
+
+    // Home page loads on /
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+    ).toBeInTheDocument();
 
     // Open & close How It Works modal
     fireEvent.click(screen.getByRole('button', { name: /How it works\?/i }));
@@ -233,18 +256,72 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /Close export modal/i }));
 
     // Navigate to /insights
-    fireEvent.click(screen.getByRole('button', { name: /2027 Insights/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^2027 Insights$/i }));
     expect(window.location.pathname).toBe('/insights');
     await waitFor(() => {
       expect(screen.getByText(/12 people have mapped their 2027/i)).toBeInTheDocument();
     });
 
-    // Navigate back to / via popstate
+    // Navigate to /builder via popstate
     act(() => {
-      window.history.pushState({}, '', '/');
+      window.history.pushState({}, '', '/builder');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(screen.getByLabelText('Center pillar 1 title')).toBeInTheDocument();
+
+    // Navigate back to / via Home button
+    fireEvent.click(screen.getByRole('button', { name: /^Home$/i }));
+    expect(window.location.pathname).toBe('/');
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+    ).toBeInTheDocument();
+  });
+
+  it('falls back to HomePage on unknown routes and hands off selected preview pillar to /builder', () => {
+    window.history.replaceState({}, '', '/unknown-route');
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+    ).toBeInTheDocument();
+
+    // Pick pillar 1 ("Better Sleep") in the preview and open it in Builder
+    fireEvent.click(screen.getByRole('button', { name: /Preview pillar 1: Better Sleep/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Open this pillar in Builder/i }));
+
+    expect(window.location.pathname).toBe('/builder');
+    expect(screen.getByLabelText('Pillar 1 title')).toBeInTheDocument();
+  });
+
+  it('shows Continue your chart on HomePage when a draft exists and preserves it when clicking Try the 2027 Example', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        yearLabel: '2027',
+        subtitle: 'Saved Draft',
+        theme: 'notebook',
+        pillars: Array.from({ length: 8 }, (_, idx) => ({
+          title: idx === 0 ? 'My Saved Pillar' : '',
+          categoryId: idx === 0 ? 'sleep' : 'other',
+          habits: Array.from({ length: 8 }, () => ({ text: '', presetId: null })),
+        })),
+      })
+    );
+    window.history.replaceState({}, '', '/');
+
+    render(<App />);
+
+    expect(
+      screen.getAllByRole('button', { name: /Continue your chart \(0\/64\)/i }).length
+    ).toBeGreaterThanOrEqual(1);
+
+    // Clicking Try the 2027 Example should NOT wipe an existing draft
+    fireEvent.click(screen.getByRole('button', { name: /Try the 2027 Example/i }));
+    expect(window.location.pathname).toBe('/builder');
+    expect(
+      (screen.getByLabelText('Center pillar 1 title') as HTMLInputElement).value
+    ).toBe('My Saved Pillar');
   });
 
   it('defaults to Focus 3x3 + MiniMapNav on mobile viewports and supports Preview Full 9x9 toggle', () => {

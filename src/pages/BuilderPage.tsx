@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { CenterBlock } from '../components/CenterBlock';
 import { FocusedBlockEditor } from '../components/FocusedBlockEditor';
 import { FullMandalaGrid } from '../components/FullMandalaGrid';
@@ -21,6 +21,7 @@ export interface BuilderPageProps {
   theme: ThemeSpec;
   saveStatus: 'saved' | 'saving';
   hasContributed: boolean;
+  initialBlock?: ActiveBlockId;
   onSelectTheme: (themeId: ThemeId) => void;
   onSubtitleChange: (subtitle: string) => void;
   onPillarTitleChange: (pillarIndex: number, title: string) => void;
@@ -54,10 +55,7 @@ function hasAnyUserContent(state: MandalaChartState): boolean {
 }
 
 function getInitialViewMode(): ViewMode {
-  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-    return 'focus';
-  }
-  return 'full';
+  return 'focus';
 }
 
 export function BuilderPage({
@@ -65,6 +63,7 @@ export function BuilderPage({
   theme,
   saveStatus,
   hasContributed,
+  initialBlock = 'center',
   onSelectTheme,
   onSubtitleChange,
   onPillarTitleChange,
@@ -78,7 +77,11 @@ export function BuilderPage({
   onContributeSuccess,
 }: BuilderPageProps): JSX.Element {
   const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
-  const [activeBlock, setActiveBlock] = useState<ActiveBlockId>('center');
+  const [activeBlock, setActiveBlock] = useState<ActiveBlockId>(initialBlock);
+
+  useEffect(() => {
+    setActiveBlock(initialBlock);
+  }, [initialBlock]);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null);
   const [isContributing, setIsContributing] = useState(false);
   const [contributeError, setContributeError] = useState<string | null>(null);
@@ -213,6 +216,21 @@ export function BuilderPage({
           >
             <button
               type="button"
+              aria-pressed={viewMode === 'focus'}
+              onClick={() => setViewMode('focus')}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor:
+                  viewMode === 'focus' ? theme.centerBg : theme.paperBg,
+                color: theme.ink,
+                borderColor:
+                  viewMode === 'focus' ? theme.accent : theme.border,
+              }}
+            >
+              Focus 3×3
+            </button>
+            <button
+              type="button"
               aria-pressed={viewMode === 'full'}
               onClick={() => setViewMode('full')}
               className="sketch-btn px-3 py-1 text-xs font-bold"
@@ -226,21 +244,6 @@ export function BuilderPage({
             >
               <span className="hidden lg:inline">Full 9×9 Grid</span>
               <span className="lg:hidden">Preview Full 9×9</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'focus'}
-              onClick={() => setViewMode('focus')}
-              className="sketch-btn px-3 py-1 text-xs font-bold"
-              style={{
-                backgroundColor:
-                  viewMode === 'focus' ? theme.centerBg : theme.paperBg,
-                color: theme.ink,
-                borderColor:
-                  viewMode === 'focus' ? theme.accent : theme.border,
-              }}
-            >
-              Focus 3×3
             </button>
             <span
               className="text-xs font-semibold hidden md:inline ml-1"

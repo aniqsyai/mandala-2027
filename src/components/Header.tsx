@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import type { ThemeSpec } from '../shared/themes';
 import { StickmanArt } from './stickmen/StickmanArt';
 
-export type AppRoute = 'builder' | 'insights';
+export type AppRoute = 'home' | 'builder' | 'insights';
 
 export interface HeaderProps {
   theme: ThemeSpec;
@@ -34,7 +34,7 @@ export function Header({
         {/* Brand: B+D Stickman + Hand-drawn title + Vermilion Hanko Stamp */}
         <button
           type="button"
-          onClick={() => onNavigate('builder')}
+          onClick={() => onNavigate('home')}
           className="flex items-center gap-2.5 text-left cursor-pointer group focus:outline-none"
           aria-label="2027 Mandala home"
         >
@@ -78,8 +78,23 @@ export function Header({
           </div>
         </button>
 
-        {/* Nav Tabs: Builder / 2027 Insights */}
+        {/* Nav Tabs: Home / Builder / 2027 Insights */}
         <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            aria-current={activeRoute === 'home' ? 'page' : undefined}
+            className="sketch-btn px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold"
+            style={{
+              backgroundColor:
+                activeRoute === 'home' ? theme.centerBg : theme.cardBg,
+              color: theme.ink,
+              borderColor:
+                activeRoute === 'home' ? theme.accent : theme.border,
+            }}
+          >
+            Home
+          </button>
           <button
             type="button"
             onClick={() => onNavigate('builder')}
