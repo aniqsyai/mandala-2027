@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "mandala-2027-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d32f7564-b91e-4586-a842-73fbe3fbc384",
       "migrations_dir": "migrations"
     }
   ]
