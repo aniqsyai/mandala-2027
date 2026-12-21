@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-hand: 'Patrick Hand', 'Kalam', 'Comic Sans MS', cursive;
+    --font-sketch: 'Kalam', 'Patrick Hand', cursive;
+    --font-body: 'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --paper-bg: #FAF7F0;
+    --ink-color: #1F2421;
+    --ink-muted: #5C645E;
+    --accent-primary: #E05A36;
+    --accent-gold: #E9B44C;
+    --accent-sage: #2A7B6F;
+    --ink-shadow: rgba(31, 36, 33, 0.16);
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-body);
+    color: var(--ink-color);
+    background-color: var(--paper-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* ============================================================
+   Typography helpers
+   ============================================================ */
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-sketch {
+  font-family: var(--font-sketch);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* ============================================================
+   4 Paper Surface Themes (matching src/shared/themes.ts)
+   ============================================================ */
+
+/* 1. Notebook Cream — Sunrise (default Hobonichi-style warm paper) */
+.paper-notebook {
+  background-color: #FAF7F0;
+  color: #1F2421;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(164, 147, 121, 0.14) 31px,
+      rgba(164, 147, 121, 0.14) 32px
+    ),
+    radial-gradient(rgba(31, 36, 33, 0.03) 1px, transparent 0);
+  background-size: 100% 32px, 18px 18px;
+}
+
+/* 2. Graph Paper — Classic blue ballpoint on pale grid */
+.paper-graph {
+  background-color: #F7FAFD;
+  color: #1B3B6F;
+  background-image:
+    linear-gradient(to right, rgba(27, 59, 111, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 59, 111, 0.085) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 3. Chalkboard — Matte charcoal slate with dusty chalk feel */
+.paper-chalkboard {
+  background-color: #1E2226;
+  color: #F2F2EE;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.045) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(255, 255, 255, 0.035) 0%, transparent 50%);
+}
+
+/* 4. Newspaper Zine — Pure white, high-contrast black ink, print-friendly */
+.paper-zine {
+  background-color: #FFFFFF;
+  color: #111111;
+  background-image: none;
+}
+
+/* ============================================================
+   Hand-Drawn Sketchy Utilities (Style B+D Fine-Liner Feel)
+   ============================================================ */
+
+.sketch-border {
+  border-width: 1.75px;
+  border-style: solid;
+  border-radius: 10px 14px 11px 13px / 13px 10px 14px 11px;
+}
+
+.sketch-border-strong {
+  border-width: 2.5px;
+  border-style: solid;
+  border-radius: 12px 16px 13px 15px / 15px 12px 16px 13px;
+}
+
+.sketch-border-double {
+  border-width: 2.5px;
+  border-style: solid;
+  border-radius: 12px 16px 13px 15px / 15px 12px 16px 13px;
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
+}
+
+.sketch-dashed {
+  border-width: 1.5px;
+  border-style: dashed;
+  border-radius: 8px 11px 9px 10px / 10px 8px 11px 9px;
+}
+
+.sketch-pill {
+  border-width: 1.5px;
+  border-style: solid;
+  border-radius: 999px 920px 980px 940px / 950px 980px 930px 999px;
+}
+
+.sketch-shadow {
+  box-shadow: 3px 3px 0px var(--ink-shadow);
+}
+
+.sketch-shadow-sm {
+  box-shadow: 2px 2px 0px var(--ink-shadow);
+}
+
+.sketch-shadow-gold {
+  box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.35), 3px 3px 0px rgba(224, 90, 54, 0.28);
+}
+
+.sketch-btn {
+  border-width: 1.75px;
+  border-style: solid;
+  border-radius: 10px 14px 11px 13px / 13px 10px 14px 11px;
+  box-shadow: 2px 2px 0px var(--ink-shadow);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+  cursor: pointer;
+}
+
+.sketch-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--ink-shadow);
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--ink-shadow);
+}
+
+.sketch-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sketch-underline {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 4px;
+}
+
+/* Subtle wake-up animation when a sleeping cell gets inked */
+@keyframes ink-pop {
+  0% {
+    transform: scale(0.97);
+  }
+  60% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-ink-pop {
+  animation: ink-pop 200ms ease-out;
+}
+
+@media print {
+  .paper-notebook,
+  .paper-graph,
+  .paper-chalkboard,
+  .paper-zine {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+}
