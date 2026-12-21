@@ -8,11 +8,12 @@ import {
   type D1DatabaseLike,
   type D1PreparedStatementLike,
 } from '../worker/insightsRepo';
-import worker, {
+import worker from '../worker/index';
+import {
   INSIGHTS_CACHE_TTL_MS,
   RATE_LIMIT_MAX_REQUESTS,
   resetWorkerStateForTests,
-} from '../worker/index';
+} from '../worker/handler';
 
 /**
  * In-memory fake D1 database that enforces 1-row `insight_snapshot` semantics,
