@@ -14,7 +14,7 @@ export interface SketchCardProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
 }
 
 function getInkShadow(theme: ThemeSpec): string {
-  return theme.isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(31, 36, 33, 0.16)';
+  return theme.isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(22, 33, 62, 0.18)';
 }
 
 export function SketchCard({

@@ -46,7 +46,7 @@ describe('bilingual EN / casual Malaysian BM support', () => {
     expect(screen.getByRole('button', { name: 'Bina Carta' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trend 2027' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Jom mula carta 2027 →' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Auto-simpan dalam browser anda/i)).toBeInTheDocument();
+    expect(screen.getByText(/Auto-save dalam browser korang/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');

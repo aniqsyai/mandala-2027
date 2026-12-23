@@ -3,9 +3,7 @@ import { CenterBlock } from '../components/CenterBlock';
 import { FocusedBlockEditor } from '../components/FocusedBlockEditor';
 import { FullMandalaGrid } from '../components/FullMandalaGrid';
 import { MiniMapNav, type ActiveBlockId } from '../components/MiniMapNav';
-import { StickmanArt } from '../components/stickmen/StickmanArt';
-import { ThemePicker } from '../components/ThemePicker';
-import { SketchCard, SketchPill } from '../components/ui/SketchFrame';
+import { QuickStartPicker } from '../components/QuickStartPicker';
 import { TRANSLATIONS, useI18n } from '../i18n/I18nContext';
 import {
   buildAnonymousPayload,
@@ -14,7 +12,7 @@ import {
   hasContributedReceipt,
   markContributedReceipt,
 } from '../shared/chartState';
-import type { ThemeSpec } from '../shared/themes';
+import { THEME_LIST, type ThemeSpec } from '../shared/themes';
 import type { CategoryId, MandalaChartState, ThemeId } from '../shared/types';
 
 export interface BuilderPageProps {
@@ -27,6 +25,7 @@ export interface BuilderPageProps {
   onSubtitleChange: (subtitle: string) => void;
   onPillarTitleChange: (pillarIndex: number, title: string) => void;
   onSelectCategory: (pillarIndex: number, categoryId: CategoryId) => void;
+  onApplyCategories: (categories: CategoryId[]) => number;
   onHabitChange: (pillarIndex: number, habitIndex: number, text: string) => void;
   onApplyPreset: (pillarIndex: number, presetId: string) => void;
   onLoadExample: () => void;
@@ -38,6 +37,7 @@ export interface BuilderPageProps {
 
 type ViewMode = 'full' | 'focus';
 type PendingConfirm = 'example' | 'clear' | null;
+type OpenMenu = 'paper' | 'more' | null;
 
 function hasAnyUserContent(state: MandalaChartState): boolean {
   if (state.subtitle.trim().length > 0) {
@@ -55,10 +55,6 @@ function hasAnyUserContent(state: MandalaChartState): boolean {
   return false;
 }
 
-function getInitialViewMode(): ViewMode {
-  return 'focus';
-}
-
 export function BuilderPage({
   state,
   theme,
@@ -69,45 +65,120 @@ export function BuilderPage({
   onSubtitleChange,
   onPillarTitleChange,
   onSelectCategory,
+  onApplyCategories,
   onHabitChange,
   onApplyPreset,
   onLoadExample,
   onClearChart,
-  onOpenExport,
   onGoInsights,
   onContributeSuccess,
 }: BuilderPageProps): JSX.Element {
-  const { t } = useI18n();
-  const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
+  const { t, getThemeName, getThemeTagline } = useI18n();
+  const [viewMode, setViewMode] = useState<ViewMode>('focus');
   const [activeBlock, setActiveBlock] = useState<ActiveBlockId>(initialBlock);
-
-  useEffect(() => {
-    setActiveBlock(initialBlock);
-  }, [initialBlock]);
+  const [setupDismissed, setSetupDismissed] = useState<boolean>(
+    () => initialBlock !== 'center'
+  );
+  const [pickingMoreAreas, setPickingMoreAreas] = useState(false);
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm>(null);
   const [isContributing, setIsContributing] = useState(false);
   const [contributeError, setContributeError] = useState<string | null>(null);
   const submittingRef = useRef(false);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setActiveBlock(initialBlock);
+    if (initialBlock !== 'center') {
+      setSetupDismissed(true);
+      setPickingMoreAreas(false);
+    }
+  }, [initialBlock]);
+
+  // Close toolbar dropdowns on outside click or Escape
+  useEffect(() => {
+    if (!openMenu) {
+      return;
+    }
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenMenu(null);
+      }
+    };
+    window.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenu]);
 
   const totalHabits = useMemo(() => countTotalHabits(state), [state]);
-  const completedPillars = useMemo(
-    () => state.pillars.filter((pillar) => countBlockFilled(pillar) === 8).length,
-    [state.pillars]
-  );
   const anonymousPayload = useMemo(
     () => buildAnonymousPayload(state, TRANSLATIONS.bm.presets),
     [state]
   );
   const userHasContent = useMemo(() => hasAnyUserContent(state), [state]);
 
+  const emptySlotCount = useMemo(
+    () =>
+      state.pillars.filter(
+        (pillar) =>
+          pillar.title.trim().length === 0 &&
+          pillar.categoryId === 'other' &&
+          countBlockFilled(pillar) === 0
+      ).length,
+    [state.pillars]
+  );
+
+  const existingCategories = useMemo(() => {
+    const set = new Set<CategoryId>();
+    for (const pillar of state.pillars) {
+      if (pillar.categoryId !== 'other') {
+        set.add(pillar.categoryId);
+      }
+    }
+    return set;
+  }, [state.pillars]);
+
+  const showInitialQuickStart =
+    viewMode === 'focus' &&
+    activeBlock === 'center' &&
+    !userHasContent &&
+    !setupDismissed;
+
+  const showQuickStart = showInitialQuickStart || pickingMoreAreas;
+
   const handleZoomPillar = (pillarIndex: number) => {
+    setSetupDismissed(true);
+    setPickingMoreAreas(false);
     setActiveBlock(pillarIndex);
     setViewMode('focus');
   };
 
+  const handleQuickStartComplete = (selected: CategoryId[]) => {
+    const firstSlot = onApplyCategories(selected);
+    setSetupDismissed(true);
+    setPickingMoreAreas(false);
+    if (firstSlot >= 0) {
+      setActiveBlock(firstSlot);
+    }
+  };
+
   const handleRequestLoadExample = () => {
+    setOpenMenu(null);
     if (!userHasContent) {
       onLoadExample();
+      setSetupDismissed(true);
+      setPickingMoreAreas(false);
       setPendingConfirm(null);
       return;
     }
@@ -116,16 +187,21 @@ export function BuilderPage({
 
   const handleConfirmLoadExample = () => {
     onLoadExample();
+    setSetupDismissed(true);
+    setPickingMoreAreas(false);
     setPendingConfirm(null);
   };
 
   const handleRequestClear = () => {
+    setOpenMenu(null);
     setPendingConfirm('clear');
   };
 
   const handleConfirmClear = () => {
     onClearChart();
     setActiveBlock('center');
+    setSetupDismissed(true);
+    setPickingMoreAreas(false);
     setPendingConfirm(null);
   };
 
@@ -163,216 +239,324 @@ export function BuilderPage({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
-      {/* Workspace Toolbar: Theme Picker, View Switcher, Utility Actions & Auto-Save Badge */}
-      <SketchCard
-        theme={theme}
-        variant="default"
-        tint={theme.cardBg}
-        className="p-3 sm:p-4 space-y-3"
+    <div className="mx-auto max-w-6xl px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+      {/* Slim Single-Row Workspace Bar */}
+      <div
+        ref={menuContainerRef}
+        className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-dashed"
+        style={{ borderColor: theme.dashedBorder }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ThemePicker
-            activeTheme={state.theme}
-            theme={theme}
-            onSelectTheme={onSelectTheme}
-          />
+        {/* Left: View Switcher (3x3 Focus vs Full 9x9) */}
+        <div
+          role="group"
+          aria-label={t.builder.viewModeAria}
+          className="inline-flex items-center gap-1 rounded-xl border p-1"
+          style={{
+            backgroundColor: theme.cardBg,
+            borderColor: theme.dashedBorder,
+          }}
+        >
+          <button
+            type="button"
+            aria-pressed={viewMode === 'focus'}
+            onClick={() => setViewMode('focus')}
+            className="rounded-lg px-3 py-1 text-xs font-bold transition-colors cursor-pointer"
+            style={{
+              backgroundColor:
+                viewMode === 'focus' ? theme.centerBg : 'transparent',
+              color: viewMode === 'focus' ? theme.ink : theme.inkMuted,
+            }}
+          >
+            {t.builder.focus3x3}
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === 'full'}
+            onClick={() => {
+              setSetupDismissed(true);
+              setPickingMoreAreas(false);
+              setViewMode('full');
+            }}
+            className="rounded-lg px-3 py-1 text-xs font-bold transition-colors cursor-pointer"
+            style={{
+              backgroundColor:
+                viewMode === 'full' ? theme.centerBg : 'transparent',
+              color: viewMode === 'full' ? theme.ink : theme.inkMuted,
+            }}
+          >
+            <span className="hidden lg:inline">{t.builder.full9x9Desktop}</span>
+            <span className="lg:hidden">{t.builder.full9x9Mobile}</span>
+          </button>
+        </div>
 
-          {/* Auto-save indicator + completion pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            <SketchPill
-              theme={theme}
-              tone={completedPillars === 8 ? 'gold' : 'sage'}
-              active={completedPillars === 8}
-            >
-              {t.builder.statsBadge(totalHabits, completedPillars)}
-            </SketchPill>
+        {/* Right: Quiet Progress + Paper Style Popover + Options Popover */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold tabular-nums">
+            <span style={{ color: theme.ink }}>
+              {t.builder.habitsProgress(totalHabits)}
+            </span>
+            <span aria-hidden="true" style={{ color: theme.dashedBorder }}>
+              ·
+            </span>
             <span
               role="status"
               aria-live="polite"
-              className="sketch-pill px-2.5 py-1 text-xs font-semibold"
-              style={{
-                backgroundColor: theme.paperBg,
-                color: theme.inkMuted,
-                borderColor: theme.dashedBorder,
-              }}
+              style={{ color: theme.inkMuted }}
             >
               {saveStatus === 'saving'
                 ? t.builder.savingLocally
                 : t.builder.autoSavedLocally}
             </span>
           </div>
-        </div>
 
-        {/* Second toolbar row: View Toggle + Example/Clear actions */}
-        <div
-          className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-dashed"
-          style={{ borderColor: theme.dashedBorder }}
-        >
-          {/* View Mode Toggle */}
-          <div
-            role="group"
-            aria-label={t.builder.viewModeAria}
-            className="flex flex-wrap items-center gap-1.5"
-          >
+          {/* Paper Style Dropdown */}
+          <div className="relative">
             <button
               type="button"
-              aria-pressed={viewMode === 'focus'}
-              onClick={() => setViewMode('focus')}
-              className="sketch-btn px-3 py-1 text-xs font-bold"
+              aria-expanded={openMenu === 'paper'}
+              aria-haspopup="true"
+              onClick={() =>
+                setOpenMenu((prev) => (prev === 'paper' ? null : 'paper'))
+              }
+              className="sketch-pill inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold cursor-pointer"
               style={{
                 backgroundColor:
-                  viewMode === 'focus' ? theme.centerBg : theme.paperBg,
+                  openMenu === 'paper' ? theme.centerBg : theme.cardBg,
                 color: theme.ink,
                 borderColor:
-                  viewMode === 'focus' ? theme.accent : theme.border,
+                  openMenu === 'paper' ? theme.accent : theme.dashedBorder,
               }}
             >
-              {t.builder.focus3x3}
+              <span
+                aria-hidden="true"
+                className="w-3 h-3 rounded-xs border shrink-0"
+                style={{
+                  backgroundColor: theme.paperBg,
+                  borderColor: theme.border,
+                }}
+              />
+              <span>{t.builder.paperStyleBtn}</span>
+              <span aria-hidden="true">▾</span>
             </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'full'}
-              onClick={() => setViewMode('full')}
-              className="sketch-btn px-3 py-1 text-xs font-bold"
-              style={{
-                backgroundColor:
-                  viewMode === 'full' ? theme.centerBg : theme.paperBg,
-                color: theme.ink,
-                borderColor:
-                  viewMode === 'full' ? theme.accent : theme.border,
-              }}
-            >
-              <span className="hidden lg:inline">{t.builder.full9x9Desktop}</span>
-              <span className="lg:hidden">{t.builder.full9x9Mobile}</span>
-            </button>
-            <span
-              className="text-xs font-semibold hidden md:inline ml-1"
-              style={{ color: theme.inkMuted }}
-            >
-              {viewMode === 'full'
-                ? t.builder.fullHint
-                : t.builder.focusHint}
-            </span>
+
+            {openMenu === 'paper' ? (
+              <div
+                role="group"
+                aria-label={t.themePicker.groupAria}
+                className="sketch-border sketch-shadow absolute right-0 mt-2 w-64 p-2 z-40 space-y-1"
+                style={{
+                  backgroundColor: theme.cardBg,
+                  borderColor: theme.border,
+                }}
+              >
+                {THEME_LIST.map((option) => {
+                  const isSelected = option.id === state.theme;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      title={getThemeTagline(option.id)}
+                      onClick={() => {
+                        onSelectTheme(option.id);
+                        setOpenMenu(null);
+                      }}
+                      className="w-full rounded-lg px-2.5 py-2 text-left flex items-center gap-2.5 text-xs font-bold transition-colors cursor-pointer"
+                      style={{
+                        backgroundColor: isSelected
+                          ? theme.centerBg
+                          : 'transparent',
+                        color: theme.ink,
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="relative inline-flex items-center justify-center w-4 h-4 rounded-xs border overflow-hidden shrink-0"
+                        style={{
+                          backgroundColor: option.paperBg,
+                          borderColor: option.border,
+                        }}
+                      >
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: option.ink }}
+                        />
+                        <span
+                          className="absolute bottom-0 right-0 w-2 h-1.5"
+                          style={{ backgroundColor: option.accent }}
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate">{getThemeName(option.id)}</div>
+                        <div
+                          className="text-[11px] font-normal truncate"
+                          style={{ color: theme.inkMuted }}
+                        >
+                          {getThemeTagline(option.id)}
+                        </div>
+                      </div>
+                      {isSelected ? (
+                        <span style={{ color: theme.accent }}>✓</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
-          {/* Example & Clear buttons */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Options Dropdown (Load Example / Clear Chart) */}
+          <div className="relative">
             <button
               type="button"
-              onClick={handleRequestLoadExample}
+              aria-expanded={openMenu === 'more'}
+              aria-haspopup="true"
+              onClick={() =>
+                setOpenMenu((prev) => (prev === 'more' ? null : 'more'))
+              }
+              className="sketch-pill inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor:
+                  openMenu === 'more' ? theme.centerBg : theme.cardBg,
+                color: theme.ink,
+                borderColor:
+                  openMenu === 'more' ? theme.accent : theme.dashedBorder,
+              }}
+            >
+              <span>{t.builder.moreMenuBtn}</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+
+            {openMenu === 'more' ? (
+              <div
+                className="sketch-border sketch-shadow absolute right-0 mt-2 w-48 p-1.5 z-40 space-y-1"
+                style={{
+                  backgroundColor: theme.cardBg,
+                  borderColor: theme.border,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={handleRequestLoadExample}
+                  className="w-full rounded-lg px-3 py-2 text-left text-xs font-bold transition-colors cursor-pointer hover:opacity-85"
+                  style={{ color: theme.ink }}
+                >
+                  {t.builder.loadExample}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRequestClear}
+                  className="w-full rounded-lg px-3 py-2 text-left text-xs font-bold transition-colors cursor-pointer hover:opacity-85"
+                  style={{ color: theme.inkMuted }}
+                >
+                  {t.builder.clearChart}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Inline Confirmation Banners */}
+      {pendingConfirm === 'example' ? (
+        <div
+          role="alert"
+          className="sketch-border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
+          style={{
+            backgroundColor: theme.centerBg,
+            borderColor: theme.accent,
+            color: theme.ink,
+          }}
+        >
+          <span className="text-xs sm:text-sm font-semibold">
+            {t.builder.confirmExampleMsg}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleConfirmLoadExample}
               className="sketch-btn px-3 py-1 text-xs font-bold"
               style={{
-                backgroundColor: theme.paperBg,
+                backgroundColor: theme.accent,
+                color: theme.isDark ? '#1E2226' : '#FFFFFF',
+                borderColor: theme.border,
+              }}
+            >
+              {t.builder.confirmExampleYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingConfirm(null)}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: theme.cardBg,
                 color: theme.ink,
                 borderColor: theme.border,
               }}
             >
-              {t.builder.loadExample}
-            </button>
-            <button
-              type="button"
-              onClick={handleRequestClear}
-              className="sketch-btn px-3 py-1 text-xs font-bold"
-              style={{
-                backgroundColor: theme.paperBg,
-                color: theme.inkMuted,
-                borderColor: theme.dashedBorder,
-              }}
-            >
-              {t.builder.clearChart}
+              {t.builder.cancel}
             </button>
           </div>
         </div>
+      ) : null}
 
-        {/* Inline Confirmation Banner (no jarring browser popups) */}
-        {pendingConfirm === 'example' ? (
-          <div
-            role="alert"
-            className="sketch-border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
-            style={{
-              backgroundColor: theme.centerBg,
-              borderColor: theme.accent,
-              color: theme.ink,
-            }}
-          >
-            <span className="text-xs sm:text-sm font-semibold">
-              {t.builder.confirmExampleMsg}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleConfirmLoadExample}
-                className="sketch-btn px-3 py-1 text-xs font-bold"
-                style={{
-                  backgroundColor: theme.accent,
-                  color: theme.isDark ? '#1E2226' : '#FFFFFF',
-                  borderColor: theme.border,
-                }}
-              >
-                {t.builder.confirmExampleYes}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingConfirm(null)}
-                className="sketch-btn px-3 py-1 text-xs font-bold"
-                style={{
-                  backgroundColor: theme.cardBg,
-                  color: theme.ink,
-                  borderColor: theme.border,
-                }}
-              >
-                {t.builder.cancel}
-              </button>
-            </div>
+      {pendingConfirm === 'clear' ? (
+        <div
+          role="alert"
+          className="sketch-border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
+          style={{
+            backgroundColor: theme.centerCellBg,
+            borderColor: theme.accent,
+            color: theme.ink,
+          }}
+        >
+          <span className="text-xs sm:text-sm font-semibold">
+            {t.builder.confirmClearMsg}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleConfirmClear}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: theme.accent,
+                color: theme.isDark ? '#1E2226' : '#FFFFFF',
+                borderColor: theme.border,
+              }}
+            >
+              {t.builder.confirmClearYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingConfirm(null)}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: theme.cardBg,
+                color: theme.ink,
+                borderColor: theme.border,
+              }}
+            >
+              {t.builder.cancel}
+            </button>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        {pendingConfirm === 'clear' ? (
-          <div
-            role="alert"
-            className="sketch-border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5"
-            style={{
-              backgroundColor: theme.centerCellBg,
-              borderColor: theme.accent,
-              color: theme.ink,
-            }}
-          >
-            <span className="text-xs sm:text-sm font-semibold">
-              {t.builder.confirmClearMsg}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleConfirmClear}
-                className="sketch-btn px-3 py-1 text-xs font-bold"
-                style={{
-                  backgroundColor: theme.accent,
-                  color: theme.isDark ? '#1E2226' : '#FFFFFF',
-                  borderColor: theme.border,
-                }}
-              >
-                {t.builder.confirmClearYes}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingConfirm(null)}
-                className="sketch-btn px-3 py-1 text-xs font-bold"
-                style={{
-                  backgroundColor: theme.cardBg,
-                  color: theme.ink,
-                  borderColor: theme.border,
-                }}
-              >
-                {t.builder.cancel}
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </SketchCard>
-
-      {/* Main Canvas Area: Full 9x9 Grid OR Focused 3x3 + MiniMapNav */}
-      {viewMode === 'full' ? (
+      {/* Main Canvas Area */}
+      {showQuickStart ? (
+        <QuickStartPicker
+          theme={theme}
+          maxSelectable={pickingMoreAreas ? Math.max(1, emptySlotCount) : 8}
+          isAddingMore={pickingMoreAreas}
+          existingCategories={pickingMoreAreas ? existingCategories : undefined}
+          onComplete={handleQuickStartComplete}
+          onSkipBlank={() => {
+            setSetupDismissed(true);
+            setPickingMoreAreas(false);
+          }}
+          onLoadExample={pickingMoreAreas ? undefined : handleRequestLoadExample}
+        />
+      ) : viewMode === 'full' ? (
         <FullMandalaGrid
           state={state}
           theme={theme}
@@ -381,135 +565,97 @@ export function BuilderPage({
           onHabitChange={onHabitChange}
           onZoomPillar={handleZoomPillar}
         />
+      ) : activeBlock === 'center' ? (
+        /* Centered 3x3 Overview without a duplicate MiniMapNav beside it */
+        <div className="mx-auto max-w-3xl">
+          <CenterBlock
+            state={state}
+            theme={theme}
+            onSubtitleChange={onSubtitleChange}
+            onPillarTitleChange={onPillarTitleChange}
+            onSelectPillar={(pillarIdx) => setActiveBlock(pillarIdx)}
+            onOpenQuickPick={() => setPickingMoreAreas(true)}
+          />
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* 3x3 Mini-Map Navigator (top on mobile, sticky sidebar on desktop) */}
-          <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-3">
+        /* Zoomed Pillar Editor + Sticky 3x3 MiniMap Navigator */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-20">
             <MiniMapNav
               state={state}
               theme={theme}
               activeBlock={activeBlock}
               onSelectBlock={setActiveBlock}
             />
-            <div className="hidden lg:block">
-              <SketchCard
-                theme={theme}
-                variant="dashed"
-                tint={theme.paperBg}
-                className="p-3 text-xs leading-relaxed"
-              >
-                <strong style={{ color: theme.ink }}>{t.builder.tipLabel}</strong>{' '}
-                {t.builder.tipBodyBefore}
-                <strong>2027</strong>
-                {t.builder.tipBodyEnd}
-              </SketchCard>
-            </div>
           </div>
 
-          {/* Focused 3x3 Editor OR Center 2027 Core */}
           <div className="lg:col-span-8">
-            {activeBlock === 'center' ? (
-              <CenterBlock
-                state={state}
-                theme={theme}
-                onSubtitleChange={onSubtitleChange}
-                onPillarTitleChange={onPillarTitleChange}
-                onSelectPillar={(pillarIdx) => setActiveBlock(pillarIdx)}
-              />
-            ) : (
-              <FocusedBlockEditor
-                pillarIndex={activeBlock}
-                pillar={state.pillars[activeBlock]}
-                theme={theme}
-                onTitleChange={onPillarTitleChange}
-                onSelectCategory={onSelectCategory}
-                onHabitChange={onHabitChange}
-                onApplyPreset={onApplyPreset}
-                onBackToCenter={() => setActiveBlock('center')}
-                onNavigatePillar={(nextIdx) => setActiveBlock(nextIdx)}
-              />
-            )}
+            <FocusedBlockEditor
+              pillarIndex={activeBlock}
+              pillar={state.pillars[activeBlock]}
+              theme={theme}
+              onTitleChange={onPillarTitleChange}
+              onSelectCategory={onSelectCategory}
+              onHabitChange={onHabitChange}
+              onApplyPreset={onApplyPreset}
+              onBackToCenter={() => setActiveBlock('center')}
+              onNavigatePillar={(nextIdx) => setActiveBlock(nextIdx)}
+            />
           </div>
         </div>
       )}
 
-      {/* Standalone Strict Opt-In Banner for 2027 Community Trends */}
-      <SketchCard
-        theme={theme}
-        variant={hasContributed ? 'celebrate' : 'default'}
-        tint={hasContributed ? theme.centerBg : theme.cardBg}
-        className="p-4 sm:p-5"
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <StickmanArt
-              kind={hasContributed ? 'celebrate' : 'goal2027'}
-              accent={theme.accent}
-              gold={theme.gold}
-              className="w-14 h-14 shrink-0"
-              title={
-                hasContributed
-                  ? t.builder.contributeStickmanDone
-                  : t.builder.contributeStickmanInvite
-              }
-            />
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3
-                  className="font-hand text-xl font-bold leading-tight"
-                  style={{ color: theme.ink }}
-                >
-                  {hasContributed
-                    ? t.builder.contributeDoneTitle
-                    : t.builder.contributeOptTitle}
-                </h3>
-                <SketchPill theme={theme} tone="muted">
-                  {t.builder.contributeZeroBadge}
-                </SketchPill>
-              </div>
-              <p
-                className="text-xs sm:text-sm leading-relaxed"
-                style={{ color: theme.inkMuted }}
-              >
-                {hasContributed ? (
-                  <>{t.builder.contributeDoneBody}</>
-                ) : anonymousPayload ? (
-                  <>
-                    {t.builder.contributeSendingOnly}
-                    <code
-                      className="font-mono font-bold"
-                      style={{ color: theme.accent }}
-                    >
-                      {anonymousPayload.pillars.join(', ')}
-                    </code>
-                    {anonymousPayload.presets.length > 0
-                      ? t.builder.contributeStarterPreset(anonymousPayload.presets.length)
-                      : ''}{' '}
-                    ({t.builder.contributeThemeLabel}:{' '}
-                    <code className="font-mono">{anonymousPayload.theme}</code>).
-                  </>
-                ) : (
-                  <>{t.builder.contributeEmptyBody}</>
-                )}
-              </p>
-              {contributeError ? (
-                <p
-                  role="alert"
-                  className="text-xs font-semibold"
-                  style={{ color: theme.accent }}
-                >
-                  {contributeError}
-                </p>
-              ) : null}
+      {/* Quiet Opt-In Trends Strip (only shown once the user has started their chart) */}
+      {userHasContent && !showQuickStart ? (
+        <div
+          className="rounded-xl border border-dashed px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style={{
+            backgroundColor: hasContributed ? theme.centerBg : theme.cardBg,
+            borderColor: theme.dashedBorder,
+          }}
+        >
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-xs sm:text-sm font-bold" style={{ color: theme.ink }}>
+              {hasContributed
+                ? t.builder.contributeDoneTitle
+                : t.builder.contributeOptTitle}
             </div>
+            <p className="text-xs leading-relaxed" style={{ color: theme.inkMuted }}>
+              {hasContributed ? (
+                t.builder.contributeDoneBody
+              ) : anonymousPayload ? (
+                <>
+                  {t.builder.contributeSendingOnly}
+                  <code className="font-mono font-bold" style={{ color: theme.accent }}>
+                    {anonymousPayload.pillars.join(', ')}
+                  </code>
+                  {anonymousPayload.presets.length > 0
+                    ? t.builder.contributeStarterPreset(anonymousPayload.presets.length)
+                    : ''}
+                  {' · '}
+                  {t.builder.contributeZeroBadge}.
+                </>
+              ) : (
+                t.builder.contributeEmptyBody
+              )}
+            </p>
+            {contributeError ? (
+              <p
+                role="alert"
+                className="text-xs font-semibold"
+                style={{ color: theme.accent }}
+              >
+                {contributeError}
+              </p>
+            ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="shrink-0">
             {hasContributed ? (
               <button
                 type="button"
                 onClick={onGoInsights}
-                className="sketch-btn px-4 py-2 text-xs sm:text-sm font-bold"
+                className="sketch-btn px-3.5 py-1.5 text-xs font-bold"
                 style={{
                   backgroundColor: theme.sage,
                   color: theme.isDark ? '#1E2226' : '#FFFFFF',
@@ -523,10 +669,10 @@ export function BuilderPage({
                 type="button"
                 disabled={!anonymousPayload || isContributing}
                 onClick={handleStandaloneContribute}
-                className="sketch-btn px-4 py-2 text-xs sm:text-sm font-bold"
+                className="sketch-btn px-3.5 py-1.5 text-xs font-bold"
                 style={{
-                  backgroundColor: theme.sage,
-                  color: theme.isDark ? '#1E2226' : '#FFFFFF',
+                  backgroundColor: theme.paperBg,
+                  color: theme.ink,
                   borderColor: theme.border,
                 }}
               >
@@ -535,21 +681,9 @@ export function BuilderPage({
                   : t.builder.contributeBtn}
               </button>
             )}
-            <button
-              type="button"
-              onClick={onOpenExport}
-              className="sketch-btn px-3.5 py-2 text-xs sm:text-sm font-bold"
-              style={{
-                backgroundColor: theme.paperBg,
-                color: theme.ink,
-                borderColor: theme.border,
-              }}
-            >
-              {t.builder.exportBtn}
-            </button>
           </div>
         </div>
-      </SketchCard>
+      ) : null}
     </div>
   );
 }

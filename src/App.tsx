@@ -7,7 +7,7 @@ import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { BuilderPage } from './pages/BuilderPage';
 import { HomePage } from './pages/HomePage';
 import { InsightsPage } from './pages/InsightsPage';
-import { EXAMPLE_CHART_2027 } from './shared/catalog';
+import { CATEGORY_BY_ID, EXAMPLE_CHART_2027 } from './shared/catalog';
 import {
   applyStarterPreset,
   clearContributedReceipt,
@@ -62,7 +62,7 @@ function cloneExampleChart(theme: ThemeId): MandalaChartState {
 }
 
 function AppShell(): JSX.Element {
-  const { locale, t, getPresetLabel } = useI18n();
+  const { locale, t, getCategoryLabel, getPresetLabel } = useI18n();
   const [state, setState] = useState<MandalaChartState>(() =>
     loadChartFromStorage()
   );
@@ -101,7 +101,7 @@ function AppShell(): JSX.Element {
     }
     setRoute(nextRoute);
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
   }, []);
 
@@ -137,9 +137,56 @@ function AppShell(): JSX.Element {
 
   const handleSelectCategory = useCallback(
     (pillarIndex: number, categoryId: CategoryId) => {
-      setState((prev) => setPillarCategory(prev, pillarIndex, categoryId, true));
+      setState((prev) => {
+        const current = prev.pillars[pillarIndex];
+        const prevCatSpec = CATEGORY_BY_ID.get(current.categoryId);
+        const prevLocalizedLabel = getCategoryLabel(current.categoryId);
+        const trimmedTitle = current.title.trim();
+        const isDefaultTitle =
+          trimmedTitle === '' ||
+          (prevCatSpec && trimmedTitle === prevCatSpec.label) ||
+          trimmedTitle === prevLocalizedLabel;
+
+        let next = setPillarCategory(prev, pillarIndex, categoryId, false);
+        if (isDefaultTitle && categoryId !== 'other') {
+          next = syncPillarTitle(next, pillarIndex, getCategoryLabel(categoryId));
+        }
+        return next;
+      });
     },
-    []
+    [getCategoryLabel]
+  );
+
+  const handleApplyCategories = useCallback(
+    (categories: CategoryId[]): number => {
+      const firstEmptySlot = state.pillars.findIndex(
+        (pillar) =>
+          pillar.title.trim().length === 0 &&
+          pillar.categoryId === 'other' &&
+          countBlockFilled(pillar) === 0
+      );
+      setState((prev) => {
+        let next = prev;
+        let catCursor = 0;
+        for (let slot = 0; slot < 8 && catCursor < categories.length; slot++) {
+          const pillar = next.pillars[slot];
+          const isSlotEmpty =
+            pillar.title.trim().length === 0 &&
+            pillar.categoryId === 'other' &&
+            countBlockFilled(pillar) === 0;
+          if (!isSlotEmpty) {
+            continue;
+          }
+          const catId = categories[catCursor];
+          catCursor += 1;
+          next = setPillarCategory(next, slot, catId, false);
+          next = syncPillarTitle(next, slot, getCategoryLabel(catId));
+        }
+        return next;
+      });
+      return firstEmptySlot === -1 ? 0 : firstEmptySlot;
+    },
+    [getCategoryLabel, state.pillars]
   );
 
   const handleHabitChange = useCallback(
@@ -186,10 +233,37 @@ function AppShell(): JSX.Element {
 
   const handleStartBuilder = useCallback(
     (initialBlock: ActiveBlockId = 'center') => {
+      if (typeof initialBlock === 'number') {
+        const samplePillar = EXAMPLE_CHART_2027.pillars[initialBlock];
+        if (samplePillar) {
+          setState((prev) => {
+            const target = prev.pillars[initialBlock];
+            const isTargetEmpty =
+              target.title.trim().length === 0 &&
+              target.categoryId === 'other' &&
+              countBlockFilled(target) === 0;
+            if (!isTargetEmpty) {
+              return prev;
+            }
+            let next = setPillarCategory(
+              prev,
+              initialBlock,
+              samplePillar.categoryId,
+              false
+            );
+            next = syncPillarTitle(
+              next,
+              initialBlock,
+              getCategoryLabel(samplePillar.categoryId)
+            );
+            return next;
+          });
+        }
+      }
       setBuilderInitialBlock(initialBlock);
       navigate('builder');
     },
-    [navigate]
+    [getCategoryLabel, navigate]
   );
 
   const handleTryExampleFromHome = useCallback(() => {
@@ -225,7 +299,7 @@ function AppShell(): JSX.Element {
     ['--accent-sage' as string]: theme.sage,
     ['--ink-shadow' as string]: theme.isDark
       ? 'rgba(0, 0, 0, 0.45)'
-      : 'rgba(31, 36, 33, 0.16)',
+      : 'rgba(22, 33, 62, 0.18)',
   };
 
   return (
@@ -271,6 +345,7 @@ function AppShell(): JSX.Element {
             onSubtitleChange={handleSubtitleChange}
             onPillarTitleChange={handlePillarTitleChange}
             onSelectCategory={handleSelectCategory}
+            onApplyCategories={handleApplyCategories}
             onHabitChange={handleHabitChange}
             onApplyPreset={handleApplyPreset}
             onLoadExample={handleLoadExample}

@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { RECEIPT_KEY, STORAGE_KEY } from '../src/shared/chartState';
 
+function skipQuickStartIfShown(): void {
+  const skipBtn = screen.queryByRole('button', { name: /Skip and start blank/i });
+  if (skipBtn) {
+    fireEvent.click(skipBtn);
+  }
+}
+
 describe('Mandala 2027 Builder UI & App Shell', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -21,32 +28,57 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     vi.useRealTimers();
   });
 
-  it('switches themes and updates the root paper surface class', () => {
+  it('guides first-time users through picking focus areas and opens their first pillar with starter ideas', () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /What do you want to focus on in 2027\?/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Better Sleep/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Finances & Saving/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Start adding habits/i }));
+
+    // Opens Pillar #1 (Better Sleep) directly with starter habits ready to tap
+    expect((screen.getByLabelText('Pillar 1 title') as HTMLInputElement).value).toBe('Better Sleep');
+    expect(screen.getByRole('button', { name: /In bed by 11pm/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: /Mandala 3x3 block navigator/i })
+    ).toBeInTheDocument();
+  });
+
+  it('switches themes via the Paper style dropdown and updates the root paper surface class', () => {
     render(<App />);
 
     const root = screen.getByTestId('app-root');
     expect(root.className).toContain('paper-notebook');
 
+    fireEvent.click(screen.getByRole('button', { name: /Paper style/i }));
     fireEvent.click(screen.getByRole('button', { name: /Graph Paper/i }));
     expect(root.className).toContain('paper-graph');
 
+    fireEvent.click(screen.getByRole('button', { name: /Paper style/i }));
     fireEvent.click(screen.getByRole('button', { name: /Chalkboard/i }));
     expect(root.className).toContain('paper-chalkboard');
 
+    fireEvent.click(screen.getByRole('button', { name: /Paper style/i }));
     fireEvent.click(screen.getByRole('button', { name: /Newspaper Zine/i }));
     expect(root.className).toContain('paper-zine');
 
+    fireEvent.click(screen.getByRole('button', { name: /Paper style/i }));
     fireEvent.click(screen.getByRole('button', { name: /Notebook Cream/i }));
     expect(root.className).toContain('paper-notebook');
   });
 
-  it('defaults to Focus 3x3 + MiniMapNav on desktop viewports too, and supports switching to Full 9x9 Grid', () => {
+  it('shows clean single Center 3x3 overview without duplicate MiniMap, and supports Full 9x9 Grid', () => {
     render(<App />);
+    skipQuickStartIfShown();
 
-    expect(
-      screen.getByRole('navigation', { name: /Mandala 3x3 block navigator/i })
-    ).toBeInTheDocument();
     expect(screen.getByText(/Your 2027 Core/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: /Mandala 3x3 block navigator/i })
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Full 9×9 Grid/i }));
     expect(
@@ -57,7 +89,6 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
   it('mirrors pillar titles bidirectionally between the center block and outer 3x3 blocks in Full 9x9 Grid', () => {
     render(<App />);
 
-    // Desktop defaults to Focus 3x3, so switch to Full 9x9 Grid first
     fireEvent.click(screen.getByRole('button', { name: /Full 9×9 Grid/i }));
 
     const centerPillar1 = screen.getByLabelText('Center pillar 1 title') as HTMLInputElement;
@@ -72,16 +103,17 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     expect(centerPillar1.value).toBe('Restful Nights');
   });
 
-  it('wakes up empty cells on starter chip click and triggers 8/8 UNLOCKED celebration + vermilion center seal', () => {
+  it('fills habits on starter chip click and triggers 8/8 UNLOCKED celebration + center seal', () => {
     render(<App />);
+    skipQuickStartIfShown();
 
-    // Open pillar 1 directly from the Focus 3x3 center block
+    // Open pillar 1 directly from the center overview
     fireEvent.click(screen.getByRole('button', { name: /Open pillar 1 habits/i }));
 
-    // Select the Better Sleep category tag
+    // Select the Better Sleep topic (open by default on unset empty pillar)
     fireEvent.click(screen.getByRole('button', { name: /Better Sleep/i }));
 
-    // First habit slot starts in sleeping dashed pencil style
+    // First habit slot starts dashed
     const habit1 = screen.getByLabelText('Pillar 1 habit 1') as HTMLTextAreaElement;
     expect(habit1.closest('[data-testid="habit-slot-0"]')?.className).toContain('sketch-dashed');
 
@@ -116,8 +148,8 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
       screen.getByRole('img', { name: /celebrating 8 of 8 habits unlocked/i })
     ).toBeInTheDocument();
 
-    // Return to Center 2027 block and verify the vermilion checkmark seal appears on pillar 1
-    fireEvent.click(screen.getByRole('button', { name: /Back to 2027/i }));
+    // Return to overview and verify the vermilion checkmark seal appears on pillar 1
+    fireEvent.click(screen.getByRole('button', { name: /All 8 areas/i }));
     const seal = screen.getByTestId('pillar-seal-0');
     expect(seal).toBeInTheDocument();
     expect(seal).toHaveTextContent('✓');
@@ -126,8 +158,8 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
   it('loads the 2027 example chart into state & localStorage, and asks confirmation before overwriting existing content', () => {
     render(<App />);
 
-    // On an empty chart, Load Example loads immediately
-    fireEvent.click(screen.getByRole('button', { name: /Load Example/i }));
+    // On an empty chart, Load 2027 Example loads immediately from QuickStartPicker
+    fireEvent.click(screen.getByRole('button', { name: /Load 2027 Example/i }));
 
     const centerPillar1 = screen.getByLabelText('Center pillar 1 title') as HTMLInputElement;
     expect(centerPillar1.value).toBe('Better Sleep');
@@ -137,11 +169,12 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     expect(storedRaw).toContain('Better Sleep');
     expect(storedRaw).toContain('Daily Habits & Luck');
 
-    // Modify pillar 1, then click Load Example again -> requires confirmation
+    // Modify pillar 1, then open Options -> Load Example -> requires confirmation
     fireEvent.change(centerPillar1, { target: { value: 'My Secret Custom Pillar' } });
     expect(centerPillar1.value).toBe('My Secret Custom Pillar');
 
-    fireEvent.click(screen.getByRole('button', { name: /Load Example/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Options/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Load Example$/i }));
     expect(screen.getByText(/Replace your current draft/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Yes, load example/i }));
@@ -149,8 +182,9 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
       (screen.getByLabelText('Center pillar 1 title') as HTMLInputElement).value
     ).toBe('Better Sleep');
 
-    // Clear Chart also prompts for confirmation before clearing
-    fireEvent.click(screen.getByRole('button', { name: /Clear Chart/i }));
+    // Clear Chart via Options also prompts for confirmation before clearing
+    fireEvent.click(screen.getByRole('button', { name: /Options/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Clear Chart$/i }));
     expect(screen.getByText(/Clear all 81 cells/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Yes, clear chart/i }));
     expect(
@@ -168,6 +202,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);
+    skipQuickStartIfShown();
 
     // Type custom private text + pick a category
     fireEvent.click(screen.getByRole('button', { name: /Open pillar 1 habits/i }));
@@ -200,7 +235,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     expect(bodyString).not.toContain('TOP_SECRET_SLEEP_TITLE');
     expect(bodyString).not.toContain('TOP_SECRET_CUSTOM_HABIT');
 
-    // Receipt saved & button reflects counted state without duplicate POST
+    // Receipt saved & reflects counted state without duplicate POST
     expect(window.localStorage.getItem(RECEIPT_KEY)).not.toBeNull();
     expect(screen.getByText(/Counted in 2027 Trends/i)).toBeInTheDocument();
   });
@@ -238,7 +273,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
 
     // Home page loads on /
     expect(
-      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+      screen.getByRole('heading', { level: 1, name: /Give 2027 more than a wish/i })
     ).toBeInTheDocument();
 
     // Open & close How It Works modal
@@ -267,22 +302,24 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
       window.history.pushState({}, '', '/builder');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    expect(screen.getByLabelText('Center pillar 1 title')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /What do you want to focus on in 2027\?/i })
+    ).toBeInTheDocument();
 
     // Navigate back to / via Home button
     fireEvent.click(screen.getByRole('button', { name: /^Home$/i }));
     expect(window.location.pathname).toBe('/');
     expect(
-      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+      screen.getByRole('heading', { level: 1, name: /Give 2027 more than a wish/i })
     ).toBeInTheDocument();
   });
 
-  it('falls back to HomePage on unknown routes and hands off selected preview pillar to /builder', () => {
+  it('falls back to HomePage on unknown routes and pre-fills the chosen preview pillar in /builder', () => {
     window.history.replaceState({}, '', '/unknown-route');
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Turn 2027 into 64 tiny habits/i })
+      screen.getByRole('heading', { level: 1, name: /Give 2027 more than a wish/i })
     ).toBeInTheDocument();
 
     // Pick pillar 1 ("Better Sleep") in the preview and open it in Builder
@@ -290,7 +327,8 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open this pillar in Builder/i }));
 
     expect(window.location.pathname).toBe('/builder');
-    expect(screen.getByLabelText('Pillar 1 title')).toBeInTheDocument();
+    expect((screen.getByLabelText('Pillar 1 title') as HTMLInputElement).value).toBe('Better Sleep');
+    expect(screen.getByRole('button', { name: /In bed by 11pm/i })).toBeInTheDocument();
   });
 
   it('shows Continue your chart on HomePage when a draft exists and preserves it when clicking Try the 2027 Example', () => {
@@ -324,7 +362,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     ).toBe('My Saved Pillar');
   });
 
-  it('defaults to Focus 3x3 + MiniMapNav on mobile viewports and supports Preview Full 9x9 toggle', () => {
+  it('supports MiniMap navigation while zoomed into a pillar and toggling Full 9x9 on mobile', () => {
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
       configurable: true,
@@ -332,19 +370,22 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
     });
 
     render(<App />);
+    skipQuickStartIfShown();
 
-    // Mobile starts on Focus 3x3 with MiniMapNav + Center 2027 block
+    expect(screen.getByText(/Your 2027 Core/i)).toBeInTheDocument();
+
+    // Open pillar 1 -> MiniMapNav appears so user can jump between pillars
+    fireEvent.click(screen.getByRole('button', { name: /Open pillar 1 habits/i }));
     expect(
       screen.getByRole('navigation', { name: /Mandala 3x3 block navigator/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/Your 2027 Core/i)).toBeInTheDocument();
 
     // Jump to pillar 2 via MiniMapNav
     fireEvent.click(screen.getByRole('button', { name: /Jump to pillar 2/i }));
     expect(screen.getByLabelText('Pillar 2 title')).toBeInTheDocument();
 
-    // Toggle to Full 9x9 Preview
-    fireEvent.click(screen.getByRole('button', { name: /Preview Full 9×9/i }));
+    // Toggle to Full 9x9
+    fireEvent.click(screen.getByRole('button', { name: /Full 9×9/i }));
     expect(
       screen.getByRole('region', { name: /Full 9 by 9 Mandala Chart/i })
     ).toBeInTheDocument();
@@ -353,6 +394,7 @@ describe('Mandala 2027 Builder UI & App Shell', () => {
   it('debounces localStorage auto-save (~300ms) after typing', () => {
     vi.useFakeTimers();
     render(<App />);
+    skipQuickStartIfShown();
 
     const subtitle = screen.getByLabelText('2027 private subtitle');
     fireEvent.change(subtitle, { target: { value: 'Year of Calm Focus' } });

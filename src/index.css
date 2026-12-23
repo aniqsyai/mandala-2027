@@ -6,13 +6,13 @@
     --font-sketch: 'Kalam', 'Patrick Hand', cursive;
     --font-body: 'Nunito', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-    --paper-bg: #FAF7F0;
-    --ink-color: #1F2421;
-    --ink-muted: #5C645E;
-    --accent-primary: #E05A36;
-    --accent-gold: #E9B44C;
-    --accent-sage: #2A7B6F;
-    --ink-shadow: rgba(31, 36, 33, 0.16);
+    --paper-bg: #FFFBF2;
+    --ink-color: #16213E;
+    --ink-muted: #4A5878;
+    --accent-primary: #D9381E;
+    --accent-gold: #F5B014;
+    --accent-sage: #0D7C66;
+    --ink-shadow: rgba(22, 33, 62, 0.18);
   }
 
   html,
@@ -29,6 +29,25 @@
   * {
     box-sizing: border-box;
   }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-primary) 24%, transparent);
+    color: var(--ink-color);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================
@@ -50,20 +69,25 @@
    4 Paper Surface Themes (matching src/shared/themes.ts)
    ============================================================ */
 
-/* 1. Notebook Cream — Sunrise (default Hobonichi-style warm paper) */
+/* 1. Notebook Cream — Sunrise (bright warm paper + crisp indigo ink) */
 .paper-notebook {
-  background-color: #FAF7F0;
-  color: #1F2421;
+  background-color: #FFFBF2;
+  color: #16213E;
   background-image:
+    radial-gradient(
+      ellipse 90% 420px at 50% 0%,
+      rgba(255, 222, 168, 0.45),
+      transparent 72%
+    ),
     repeating-linear-gradient(
       to bottom,
       transparent 0px,
       transparent 31px,
-      rgba(164, 147, 121, 0.14) 31px,
-      rgba(164, 147, 121, 0.14) 32px
-    ),
-    radial-gradient(rgba(31, 36, 33, 0.03) 1px, transparent 0);
-  background-size: 100% 32px, 18px 18px;
+      rgba(92, 122, 184, 0.11) 31px,
+      rgba(92, 122, 184, 0.11) 32px
+    );
+  background-size: 100% 460px, 100% 32px;
+  background-repeat: no-repeat, repeat;
 }
 
 /* 2. Graph Paper — Classic blue ballpoint on pale grid */
@@ -137,7 +161,7 @@
 }
 
 .sketch-shadow-gold {
-  box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.35), 3px 3px 0px rgba(224, 90, 54, 0.28);
+  box-shadow: 0 0 0 3px rgba(245, 176, 20, 0.45), 3px 3px 0px rgba(217, 56, 30, 0.3);
 }
 
 .sketch-btn {
@@ -168,6 +192,7 @@
   text-decoration: underline;
   text-decoration-style: wavy;
   text-underline-offset: 4px;
+  white-space: nowrap;
 }
 
 /* Subtle wake-up animation when a sleeping cell gets inked */

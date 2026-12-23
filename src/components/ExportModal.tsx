@@ -484,7 +484,7 @@ export function ExportModal({
                               <code className="font-mono">{anonymousPayload.theme}</code>)
                             </span>
                           )}
-                          {' — '}
+                          {'. '}
                           <strong style={{ color: theme.ink }}>
                             {t.exportModal.zeroWordsStrong}
                           </strong>

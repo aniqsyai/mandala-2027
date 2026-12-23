@@ -1,7 +1,8 @@
 import { useState, type JSX } from 'react';
+import { OhtaniMandalaChart } from '../components/OhtaniMandalaChart';
 import { StickmanArt } from '../components/stickmen/StickmanArt';
-import { ThemePicker } from '../components/ThemePicker';
-import { SketchCard, SketchPill } from '../components/ui/SketchFrame';
+import { StoryStickman } from '../components/stickmen/StoryStickmen';
+import { SketchCard } from '../components/ui/SketchFrame';
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID, EXAMPLE_CHART_2027 } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
@@ -33,15 +34,14 @@ const PREVIEW_SLOTS: ReadonlyArray<number | 'center'> = [
 
 export function HomePage({
   theme,
-  activeTheme,
   totalHabits,
   hasDraft,
-  onSelectTheme,
   onStartBuilder,
   onTryExample,
   onGoInsights,
 }: HomePageProps): JSX.Element {
-  const { t, getCategoryLabel, getCategoryShortLabel, translateExampleText } = useI18n();
+  const { t, getCategoryLabel, getCategoryShortLabel, translateExampleText } =
+    useI18n();
   // Default preview highlights "Daily Habits & Luck" (index 7) for the Ohtani nod
   const [selectedPillarIndex, setSelectedPillarIndex] = useState<number>(7);
 
@@ -62,21 +62,12 @@ export function HomePage({
   const accentTextColor = theme.isDark ? '#1E2226' : '#FFFFFF';
 
   return (
-    <div className="mx-auto max-w-6xl px-3 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
-      {/* Hero Section: Story + Interactive 3x3 Preview */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+    <div className="mx-auto max-w-6xl px-3 sm:px-6 py-8 sm:py-12 space-y-14 sm:space-y-20">
+      {/* Hero Section: Human Hook + Interactive 3x3 Preview */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <SketchPill theme={theme} tone="accent" active>
-              {t.home.pillMethod}
-            </SketchPill>
-            <SketchPill theme={theme} tone="muted">
-              {t.home.pillFree}
-            </SketchPill>
-          </div>
-
           <h1
-            className="font-hand text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.06] tracking-tight"
+            className="font-hand text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight"
             style={{ color: theme.ink }}
           >
             {t.home.heroTitleBefore}
@@ -86,22 +77,25 @@ export function HomePage({
             {t.home.heroTitleAfter}
           </h1>
 
-          <p
-            className="text-base sm:text-lg leading-relaxed max-w-xl"
+          <div
+            className="space-y-3 text-base sm:text-lg leading-relaxed max-w-xl"
             style={{ color: theme.inkMuted }}
           >
-            {t.home.heroDescBefore}
-            <strong style={{ color: theme.ink }}>{t.home.heroDescChart}</strong>
-            {t.home.heroDescMiddle}
-            <strong style={{ color: theme.ink }}>{t.home.heroDescBlock}</strong>
-            {t.home.heroDescAfter}
-          </p>
+            <p>{t.home.heroStoryP1}</p>
+            <p>
+              {t.home.heroDescBefore}
+              <strong style={{ color: theme.ink }}>{t.home.heroDescChart}</strong>
+              {t.home.heroDescMiddle}
+              <strong style={{ color: theme.ink }}>{t.home.heroDescBlock}</strong>
+              {t.home.heroDescAfter}
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => onStartBuilder('center')}
-              className="sketch-btn px-5 py-3 text-sm sm:text-base font-bold"
+              className="sketch-btn px-6 py-3 text-sm sm:text-base font-bold"
               style={{
                 backgroundColor: theme.accent,
                 color: accentTextColor,
@@ -113,12 +107,8 @@ export function HomePage({
             <button
               type="button"
               onClick={onTryExample}
-              className="sketch-btn px-4 py-3 text-sm sm:text-base font-bold"
-              style={{
-                backgroundColor: theme.cardBg,
-                color: theme.ink,
-                borderColor: theme.border,
-              }}
+              className="px-3 py-3 text-sm sm:text-base font-bold underline-offset-4 hover:underline cursor-pointer"
+              style={{ color: theme.ink }}
             >
               {t.home.ctaExample}
             </button>
@@ -138,27 +128,22 @@ export function HomePage({
         <div className="lg:col-span-6">
           <SketchCard
             theme={theme}
-            variant="double"
+            variant="strong"
             tint={theme.centerBg}
-            className="p-3.5 sm:p-5 space-y-3"
+            className="p-4 sm:p-5 space-y-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className="font-hand text-lg sm:text-xl font-bold leading-none"
-                  style={{ color: theme.ink }}
-                >
-                  {t.home.previewTitle}
-                </span>
-                <SketchPill theme={theme} tone="sage">
-                  {t.home.previewTapPill}
-                </SketchPill>
-              </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span
+                className="font-hand text-lg sm:text-xl font-bold leading-none"
+                style={{ color: theme.ink }}
+              >
+                {t.home.previewTitle}
+              </span>
               <span
                 className="text-xs font-semibold"
                 style={{ color: theme.inkMuted }}
               >
-                {t.home.previewMeta}
+                {t.home.previewTapPill}
               </span>
             </div>
 
@@ -168,7 +153,7 @@ export function HomePage({
                   return (
                     <div
                       key="preview-center"
-                      className="sketch-border-strong p-2 flex flex-col items-center justify-center text-center min-h-[82px] sm:min-h-[96px]"
+                      className="sketch-border-strong p-2 flex flex-col items-center justify-center text-center min-h-[82px] sm:min-h-[94px]"
                       style={{
                         backgroundColor: theme.centerCellBg,
                         borderColor: theme.accent,
@@ -208,13 +193,10 @@ export function HomePage({
                     onMouseEnter={() => setSelectedPillarIndex(slot)}
                     className={`${
                       isSelected ? 'sketch-border-strong' : 'sketch-border'
-                    } p-2 flex flex-col items-center justify-between text-center min-h-[82px] sm:min-h-[96px] transition-transform cursor-pointer hover:-translate-y-0.5`}
+                    } p-2 flex flex-col items-center justify-between text-center min-h-[82px] sm:min-h-[94px] transition-transform cursor-pointer hover:-translate-y-0.5`}
                     style={{
                       backgroundColor: theme.blockTints[slot],
                       borderColor: isSelected ? theme.accent : theme.border,
-                      boxShadow: isSelected
-                        ? `0 0 0 2px ${theme.accent}`
-                        : undefined,
                     }}
                   >
                     <StickmanArt
@@ -227,10 +209,12 @@ export function HomePage({
                       className="font-hand text-xs sm:text-sm font-bold leading-tight line-clamp-2"
                       style={{ color: theme.ink }}
                     >
-                      {category ? getCategoryShortLabel(category.id) : pillar.title}
+                      {category
+                        ? getCategoryShortLabel(category.id)
+                        : pillar.title}
                     </span>
                     <span
-                      className="text-[10px] font-bold leading-none"
+                      className="text-[10px] font-bold leading-none tabular-nums"
                       style={{
                         color: filled === 8 ? theme.accent : theme.inkMuted,
                       }}
@@ -244,10 +228,9 @@ export function HomePage({
 
             {/* Sample Habits Callout for Selected Pillar */}
             <div
-              className="sketch-dashed p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               style={{
                 backgroundColor: theme.cardBg,
-                borderColor: theme.dashedBorder,
               }}
             >
               <div className="min-w-0 space-y-1">
@@ -295,149 +278,62 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Why 3x3 instead of 9x9 */}
-      <section aria-labelledby="why-3x3-heading">
-        <SketchCard
-          theme={theme}
-          variant="default"
-          tint={theme.cardBg}
-          className="p-5 sm:p-6"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <div className="md:col-span-7 space-y-2">
-              <SketchPill theme={theme} tone="gold" active>
-                {t.home.whyPill}
-              </SketchPill>
-              <h2
-                id="why-3x3-heading"
-                className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
-                style={{ color: theme.ink }}
-              >
-                {t.home.whyHeading}
-              </h2>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: theme.inkMuted }}
-              >
-                {t.home.whyBodyBefore}
-                <strong style={{ color: theme.ink }}>{t.home.whyBodyFocus}</strong>
-                {t.home.whyBodyMiddle}
-                <strong style={{ color: theme.ink }}>{t.home.whyBodyFull}</strong>
-                {t.home.whyBodyAfter}
-              </p>
-            </div>
-            <div className="md:col-span-5 grid grid-cols-2 gap-3 text-center">
-              <div
-                className="sketch-border-strong p-3 space-y-2"
-                style={{
-                  backgroundColor: theme.centerBg,
-                  borderColor: theme.accent,
-                }}
-              >
-                <div className="grid grid-cols-3 gap-1 max-w-[78px] mx-auto">
-                  {Array.from({ length: 9 }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className="h-5 rounded-[3px] border"
-                      style={{
-                        backgroundColor:
-                          idx === 4 ? theme.accent : theme.cardBg,
-                        borderColor: theme.border,
-                      }}
-                    />
-                  ))}
-                </div>
-                <div
-                  className="font-hand text-base font-bold leading-tight"
-                  style={{ color: theme.ink }}
-                >
-                  {t.home.whyCardFocusTitle}
-                </div>
-                <p
-                  className="text-[11px] leading-snug"
-                  style={{ color: theme.inkMuted }}
-                >
-                  {t.home.whyCardFocusDesc}
-                </p>
-              </div>
-              <div
-                className="sketch-dashed p-3 space-y-2"
-                style={{
-                  backgroundColor: theme.paperBg,
-                  borderColor: theme.dashedBorder,
-                }}
-              >
-                <div className="grid grid-cols-9 gap-[2px] max-w-[78px] mx-auto opacity-75">
-                  {Array.from({ length: 81 }).map((_, idx) => (
-                    <span
-                      key={idx}
-                      className="h-[6px] rounded-[1px]"
-                      style={{
-                        backgroundColor:
-                          idx === 40 ? theme.accent : theme.dashedBorder,
-                      }}
-                    />
-                  ))}
-                </div>
-                <div
-                  className="font-hand text-base font-bold leading-tight"
-                  style={{ color: theme.ink }}
-                >
-                  {t.home.whyCardFullTitle}
-                </div>
-                <p
-                  className="text-[11px] leading-snug"
-                  style={{ color: theme.inkMuted }}
-                >
-                  {t.home.whyCardFullDesc}
-                </p>
-              </div>
-            </div>
-          </div>
-        </SketchCard>
-      </section>
-
-      {/* The Shohei Ohtani Story */}
+      {/* The Story: Shohei Ohtani Photo + Story + His Actual Mandala Chart */}
       <section aria-labelledby="ohtani-story-heading">
         <SketchCard
           theme={theme}
           variant="default"
           tint={theme.centerBg}
-          className="p-5 sm:p-7"
+          className="p-6 sm:p-8 lg:p-10 space-y-8"
         >
-          <div className="flex flex-col md:flex-row md:items-center gap-5">
-            <div className="flex items-center justify-center md:justify-start shrink-0">
-              <div
-                className="sketch-border p-3"
+          {/* Top: Taped Photo Print of Shohei Ohtani + Heartfelt Story */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <div className="lg:col-span-4 flex justify-center">
+              <figure
+                className="sketch-border sketch-shadow relative w-full max-w-[260px] p-2.5 pb-3 -rotate-1"
                 style={{
                   backgroundColor: theme.cardBg,
                   borderColor: theme.border,
                 }}
               >
-                <StickmanArt
-                  kind="habits_luck"
-                  accent={theme.accent}
-                  gold={theme.gold}
-                  className="w-20 h-20 sm:w-24 sm:h-24"
-                  title={t.home.ohtaniStickmanTitle}
-                />
-              </div>
-            </div>
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <SketchPill theme={theme} tone="accent" active>
-                  {t.home.ohtaniPill}
-                </SketchPill>
+                {/* Decorative paper tape strip at top */}
                 <span
-                  className="text-xs font-semibold"
-                  style={{ color: theme.inkMuted }}
-                >
-                  {t.home.ohtaniMeta}
-                </span>
-              </div>
+                  aria-hidden="true"
+                  className="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-5 rotate-2 rounded-xs opacity-75"
+                  style={{
+                    backgroundColor: theme.gold,
+                    border: `1px solid ${theme.dashedBorder}`,
+                  }}
+                />
+                <div className="overflow-hidden rounded-md aspect-[4/5]">
+                  <img
+                    src="/images/shohei-ohtani.jpg"
+                    alt={t.home.ohtaniPhotoAlt}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <figcaption className="mt-2.5 text-center space-y-0.5">
+                  <div
+                    className="font-hand text-lg font-bold leading-tight"
+                    style={{ color: theme.ink }}
+                  >
+                    {t.home.ohtaniPhotoCaption}
+                  </div>
+                  <div
+                    className="text-[10px] font-medium"
+                    style={{ color: theme.inkMuted }}
+                  >
+                    {t.home.ohtaniPhotoCredit}
+                  </div>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div className="lg:col-span-8 space-y-4">
               <h2
                 id="ohtani-story-heading"
-                className="font-hand text-2xl sm:text-3xl font-bold leading-tight"
+                className="font-hand text-3xl sm:text-4xl font-bold leading-tight"
                 style={{ color: theme.ink }}
               >
                 {t.home.ohtaniHeading}
@@ -446,35 +342,37 @@ export function HomePage({
                 className="text-sm sm:text-base leading-relaxed"
                 style={{ color: theme.ink }}
               >
-                {t.home.ohtaniP1Before}
-                <em>{t.home.ohtaniP1Name}</em>
-                {t.home.ohtaniP1AfterName}
-                <strong>Shohei Ohtani</strong>
-                {t.home.ohtaniP1End}
-                <strong>{t.home.ohtaniP1Pillars}</strong>
-                {t.home.ohtaniP1Middle}
-                <strong>{t.home.ohtaniP1Habits}</strong>.
+                {t.home.ohtaniStoryP1}
               </p>
               <p
-                className="text-sm leading-relaxed"
+                className="text-sm sm:text-base leading-relaxed"
+                style={{ color: theme.ink }}
+              >
+                {t.home.ohtaniStoryP2Before}
+                <strong>Shohei Ohtani</strong>
+                {t.home.ohtaniStoryP2Mid}
+                <strong style={{ color: theme.accent }}>
+                  {t.home.ohtaniP2Luck}
+                </strong>
+                {t.home.ohtaniStoryP2End}
+              </p>
+              <p
+                className="text-sm sm:text-base leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                {t.home.ohtaniP2Before}
-                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Luck}</strong>
-                {t.home.ohtaniP2Mid1}
-                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Trash}</strong>
-                {t.home.ohtaniP2And}
-                <strong style={{ color: theme.ink }}>{t.home.ohtaniP2Greet}</strong>
-                {t.home.ohtaniP2End}
+                {t.home.ohtaniStoryP3}
               </p>
             </div>
           </div>
+
+          {/* Bottom: Visual Reproduction of Ohtani's Real 2010 Mandala Chart */}
+          <OhtaniMandalaChart theme={theme} />
         </SketchCard>
       </section>
 
-      {/* 3 Quick Steps */}
-      <section aria-labelledby="how-steps-heading" className="space-y-4">
-        <div className="text-center space-y-1">
+      {/* Stickman Visual Comic: What This Sheet Actually Does */}
+      <section aria-labelledby="how-steps-heading" className="space-y-6">
+        <div className="space-y-1.5 max-w-xl">
           <h2
             id="how-steps-heading"
             className="font-hand text-3xl sm:text-4xl font-bold leading-tight"
@@ -490,169 +388,128 @@ export function HomePage({
           </p>
         </div>
 
-        <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <li className="h-full">
-            <SketchCard
-              theme={theme}
-              variant="default"
-              tint={theme.cardBg}
-              className="p-5 h-full space-y-2.5"
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <li
+            className="sketch-border sketch-shadow-sm p-4 sm:p-5 space-y-3"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.border,
+            }}
+          >
+            <div
+              className="rounded-xl p-3 flex items-center justify-center"
+              style={{ backgroundColor: theme.blockTints[3] }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="font-hand text-2xl font-bold"
-                  style={{ color: theme.accent }}
-                >
-                  {t.home.step1Title}
-                </span>
-                <StickmanArt
-                  kind="goal2027"
-                  accent={theme.accent}
-                  gold={theme.gold}
-                  className="w-10 h-10 shrink-0"
-                />
-              </div>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: theme.inkMuted }}
-              >
-                {t.home.step1Before}
-                <strong style={{ color: theme.ink }}>2027</strong>
-                {t.home.step1After}
-              </p>
-            </SketchCard>
+              <StoryStickman
+                kind="fog"
+                accent={theme.accent}
+                gold={theme.gold}
+                sage={theme.sage}
+                className="w-full max-w-[190px] h-28"
+                title={t.home.stickmanStepAlts[0]}
+              />
+            </div>
+            <div
+              className="font-hand text-2xl font-bold leading-tight"
+              style={{ color: theme.accent }}
+            >
+              {t.home.step1Title}
+            </div>
+            <p
+              className="text-sm leading-relaxed"
+              style={{ color: theme.inkMuted }}
+            >
+              {t.home.step1Before}
+              <strong style={{ color: theme.ink }}>2027</strong>
+              {t.home.step1After}
+            </p>
           </li>
 
-          <li className="h-full">
-            <SketchCard
-              theme={theme}
-              variant="default"
-              tint={theme.cardBg}
-              className="p-5 h-full space-y-2.5"
+          <li
+            className="sketch-border sketch-shadow-sm p-4 sm:p-5 space-y-3"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.border,
+            }}
+          >
+            <div
+              className="rounded-xl p-3 flex items-center justify-center"
+              style={{ backgroundColor: theme.blockTints[1] }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="font-hand text-2xl font-bold"
-                  style={{ color: theme.sage }}
-                >
-                  {t.home.step2Title}
-                </span>
-                <StickmanArt
-                  kind="celebrate"
-                  accent={theme.accent}
-                  gold={theme.gold}
-                  className="w-10 h-10 shrink-0"
-                />
-              </div>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: theme.inkMuted }}
-              >
-                {t.home.step2Before}
-                <strong style={{ color: theme.ink }}>8/8</strong>
-                {t.home.step2After}
-              </p>
-            </SketchCard>
+              <StoryStickman
+                kind="grid"
+                accent={theme.accent}
+                gold={theme.gold}
+                sage={theme.sage}
+                className="w-full max-w-[190px] h-28"
+                title={t.home.stickmanStepAlts[1]}
+              />
+            </div>
+            <div
+              className="font-hand text-2xl font-bold leading-tight"
+              style={{ color: theme.sage }}
+            >
+              {t.home.step2Title}
+            </div>
+            <p
+              className="text-sm leading-relaxed"
+              style={{ color: theme.inkMuted }}
+            >
+              {t.home.step2Before}
+              <strong style={{ color: theme.ink }}>8/8</strong>
+              {t.home.step2After}
+            </p>
           </li>
 
-          <li className="h-full">
-            <SketchCard
-              theme={theme}
-              variant="default"
-              tint={theme.cardBg}
-              className="p-5 h-full space-y-2.5"
+          <li
+            className="sketch-border sketch-shadow-sm p-4 sm:p-5 space-y-3"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.border,
+            }}
+          >
+            <div
+              className="rounded-xl p-3 flex items-center justify-center"
+              style={{ backgroundColor: theme.blockTints[2] }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="font-hand text-2xl font-bold"
-                  style={{ color: theme.gold }}
-                >
-                  {t.home.step3Title}
-                </span>
-                <StickmanArt
-                  kind="study_career"
-                  accent={theme.accent}
-                  gold={theme.gold}
-                  className="w-10 h-10 shrink-0"
-                />
-              </div>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: theme.inkMuted }}
-              >
-                {t.home.step3Before}
-                <strong style={{ color: theme.ink }}>{t.home.step3Square}</strong>
-                {t.home.step3Mid1}
-                <strong style={{ color: theme.ink }}>{t.home.step3Wall}</strong>
-                {t.home.step3Mid2}
-                <strong style={{ color: theme.ink }}>{t.home.step3Pdf}</strong>
-                {t.home.step3End}
-              </p>
-            </SketchCard>
+              <StoryStickman
+                kind="daily"
+                accent={theme.accent}
+                gold={theme.gold}
+                sage={theme.sage}
+                className="w-full max-w-[190px] h-28"
+                title={t.home.stickmanStepAlts[2]}
+              />
+            </div>
+            <div
+              className="font-hand text-2xl font-bold leading-tight"
+              style={{ color: theme.ink }}
+            >
+              {t.home.step3Title}
+            </div>
+            <p
+              className="text-sm leading-relaxed"
+              style={{ color: theme.inkMuted }}
+            >
+              {t.home.step3Before}
+              <strong style={{ color: theme.ink }}>{t.home.step3Square}</strong>
+              {t.home.step3Mid1}
+              <strong style={{ color: theme.ink }}>{t.home.step3Wall}</strong>
+              {t.home.step3Mid2}
+              <strong style={{ color: theme.ink }}>{t.home.step3Pdf}</strong>
+              {t.home.step3End}
+            </p>
           </li>
         </ol>
       </section>
 
-      {/* Theme Preview + Privacy Promise */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <SketchCard
-          theme={theme}
-          variant="default"
-          tint={theme.cardBg}
-          className="lg:col-span-6 p-5 space-y-3"
-        >
-          <h2
-            className="font-hand text-2xl font-bold leading-tight"
-            style={{ color: theme.ink }}
-          >
-            {t.home.themeHeading}
-          </h2>
-          <p className="text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
-            {t.home.themeSub}
-          </p>
-          <ThemePicker
-            activeTheme={activeTheme}
-            theme={theme}
-            onSelectTheme={onSelectTheme}
-          />
-        </SketchCard>
-
-        <SketchCard
-          theme={theme}
-          variant="dashed"
-          tint={theme.paperBg}
-          className="lg:col-span-6 p-5 space-y-2.5"
-        >
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2
-              className="font-hand text-2xl font-bold leading-tight"
-              style={{ color: theme.ink }}
-            >
-              {t.home.privacyHeading}
-            </h2>
-            <SketchPill theme={theme} tone="sage">
-              {t.home.privacyPill}
-            </SketchPill>
-          </div>
-          <p className="text-sm leading-relaxed" style={{ color: theme.inkMuted }}>
-            {t.home.privacyBodyBefore}
-            <code className="font-mono text-xs">localStorage</code>
-            {t.home.privacyBodyMid1}
-            <strong style={{ color: theme.ink }}>{t.home.privacyBodyInsights}</strong>
-            {t.home.privacyBodyMid2}
-            <strong style={{ color: theme.ink }}>{t.home.privacyBodyZero}</strong>
-            {t.home.privacyBodyEnd}
-          </p>
-        </SketchCard>
-      </section>
-
-      {/* Closing CTA */}
+      {/* Closing CTA + Honest Privacy Note */}
       <section>
         <SketchCard
           theme={theme}
           variant="strong"
-          tint={theme.centerCellBg}
-          className="p-6 sm:p-8 text-center space-y-4"
+          tint={theme.centerBg}
+          className="p-7 sm:p-10 text-center space-y-4"
         >
           <h2
             className="font-hand text-3xl sm:text-4xl font-bold leading-tight"
@@ -661,7 +518,7 @@ export function HomePage({
             {t.home.closingHeading}
           </h2>
           <p
-            className="text-sm sm:text-base max-w-xl mx-auto"
+            className="text-sm sm:text-base max-w-xl mx-auto leading-relaxed"
             style={{ color: theme.inkMuted }}
           >
             {t.home.closingSub}
@@ -692,6 +549,19 @@ export function HomePage({
               {t.home.closingInsights}
             </button>
           </div>
+          <p
+            className="text-xs max-w-lg mx-auto pt-2 leading-relaxed"
+            style={{ color: theme.inkMuted }}
+          >
+            <strong style={{ color: theme.ink }}>{t.home.privacyHeading}:</strong>{' '}
+            {t.home.privacyBodyBefore}
+            <code className="font-mono text-[11px]">localStorage</code>
+            {t.home.privacyBodyMid1}
+            {t.home.privacyBodyInsights}
+            {t.home.privacyBodyMid2}
+            <strong style={{ color: theme.ink }}>{t.home.privacyBodyZero}</strong>
+            {t.home.privacyBodyEnd}
+          </p>
         </SketchCard>
       </section>
     </div>

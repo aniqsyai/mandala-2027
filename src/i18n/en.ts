@@ -26,6 +26,7 @@ export interface TranslationDict {
     heroTitleBefore: string;
     heroTitleAccent: string;
     heroTitleAfter: string;
+    heroStoryP1: string;
     heroDescBefore: string;
     heroDescChart: string;
     heroDescMiddle: string;
@@ -58,6 +59,30 @@ export interface TranslationDict {
     ohtaniPill: string;
     ohtaniMeta: string;
     ohtaniHeading: string;
+    ohtaniStoryP1: string;
+    ohtaniStoryP2Before: string;
+    ohtaniStoryP2Mid: string;
+    ohtaniStoryP2End: string;
+    ohtaniStoryP3: string;
+    ohtaniNoteTitle: string;
+    ohtaniNoteSub: string;
+    ohtaniNoteItems: readonly [string, string, string, string];
+    ohtaniNoteFooter: string;
+    ohtaniPhotoAlt: string;
+    ohtaniPhotoCaption: string;
+    ohtaniPhotoCredit: string;
+    ohtaniChart: {
+      title: string;
+      subtitle: string;
+      coreLabel: string;
+      centerGoal: string;
+      pillars: readonly [string, string, string, string, string, string, string, string];
+      arrowLabel: string;
+      luckLabel: string;
+      luckHabits: readonly [string, string, string, string, string, string, string, string];
+      caption: string;
+    };
+    stickmanStepAlts: readonly [string, string, string];
     ohtaniP1Before: string;
     ohtaniP1Name: string;
     ohtaniP1AfterName: string;
@@ -105,12 +130,15 @@ export interface TranslationDict {
   };
   builder: {
     statsBadge: (totalHabits: number, completedPillars: number) => string;
+    habitsProgress: (totalHabits: number) => string;
     savingLocally: string;
     autoSavedLocally: string;
     viewModeAria: string;
     focus3x3: string;
     full9x9Desktop: string;
     full9x9Mobile: string;
+    paperStyleBtn: string;
+    moreMenuBtn: string;
     fullHint: string;
     focusHint: string;
     loadExample: string;
@@ -140,9 +168,24 @@ export interface TranslationDict {
     contributeStickmanDone: string;
     contributeStickmanInvite: string;
   };
+  quickStart: {
+    heading: string;
+    sub: string;
+    addMoreHeading: string;
+    addMoreSub: (max: number) => string;
+    gridAria: string;
+    countZero: (max: number) => string;
+    countPicked: (count: number, max: number, remaining: number) => string;
+    skipBlank: string;
+    cancelAddMore: string;
+    useExample: string;
+    startCta: string;
+    addSelectedCta: (count: number) => string;
+  };
   center: {
     heading: string;
     sub: string;
+    pickAreasBtn: string;
     zoomHint: string;
     subtitlePlaceholder: string;
     subtitleAria: string;
@@ -165,11 +208,14 @@ export interface TranslationDict {
     next: string;
     unlockedBanner: string;
     unlockedDesc: string;
+    nextAreaBtn: string;
     celebrateTitle: string;
     doodleTitle: (label: string) => string;
     pillarFallback: (index: number) => string;
     allAwake: string;
     sleepingLeft: (count: number) => string;
+    topicBtnLabel: (label: string) => string;
+    pickTopicPrompt: string;
     categoryLabel: string;
     categoryAria: string;
     pillarBadge: (index: number) => string;
@@ -372,106 +418,167 @@ export const en: TranslationDict = {
     zeroText: 'Zero personal text ever sent',
   },
   home: {
-    pillMethod: 'Japanese 9×9 Method · Made Calm',
+    pillMethod: 'Japanese 9×9 Method',
     pillFree: 'No login · Free forever',
-    heroTitleBefore: 'Turn 2027 into ',
-    heroTitleAccent: '64 tiny habits',
+    heroTitleBefore: 'Give 2027 ',
+    heroTitleAccent: 'more than a wish',
     heroTitleAfter: '.',
-    heroDescBefore: 'A hand-drawn New Year planner built around the ',
+    heroStoryP1:
+      'Every December, most of us write the same big hopes down: sleep better, save money, feel calmer. By February, life gets loud and the list ends up forgotten in a drawer.',
+    heroDescBefore: 'This sketchbook uses the Japanese ',
     heroDescChart: 'Mandala Chart',
-    heroDescMiddle: '. Instead of dumping you into 81 tiny boxes, we start calm with one ',
-    heroDescBlock: '3×3 focus block',
-    heroDescAfter: ' at a time — auto-saved privately in your browser.',
+    heroDescMiddle: ' to split your year into 8 parts of life and ',
+    heroDescBlock: '64 small habits',
+    heroDescAfter:
+      ' you can actually keep on a tired Tuesday. Everything stays saved right in your browser.',
     ctaStart: 'Start my 2027 chart →',
     ctaContinue: (totalHabits) => `Continue your chart (${totalHabits}/64) →`,
     ctaExample: 'Try the 2027 Example',
-    trustLocal: '✓ Auto-saved locally',
-    trustZero: '✓ Zero custom text sent',
+    trustLocal: '✓ Saves right in your browser',
+    trustZero: '✓ Private by default',
     trustExport: '✓ PNG, wallpaper & A4 PDF',
-    previewTitle: 'Interactive 3×3 Preview',
-    previewTapPill: 'Tap any tile',
+    previewTitle: 'Example 2027 Chart',
+    previewTapPill: 'Tap any square to peek',
     previewMeta: '1 core · 8 life pillars',
     previewCenterSub: 'Steady Steps',
     previewPillarAria: (index, title) => `Preview pillar ${index}: ${title}`,
     previewSampleInside: '· sample habits inside',
     previewOpenPillar: 'Open this pillar in Builder →',
-    whyPill: 'Designed to feel calm',
+    whyPill: 'Easy to start',
     whyHeading: 'Why start with 3×3 instead of 9×9?',
     whyBodyBefore:
-      'A blank 81-box grid looks intimidating on first load — so most people quit before writing habit #1. Our builder opens in ',
-    whyBodyFocus: 'Focus 3×3',
+      'A blank 81-box grid looks intimidating on first load, so most people quit before writing habit #1. Our builder opens in ',
+    whyBodyFocus: '3×3 Focus',
     whyBodyMiddle:
-      ': big, readable cards with stickman doodles and 1-click starter habits. Every cell mirrors automatically into the ',
+      ': big readable cards with stickman drawings and 1-click starter habits. Every cell copies automatically into the ',
     whyBodyFull: 'Full 9×9 Grid',
-    whyBodyAfter: ', which is always one click away whenever you want the big picture.',
+    whyBodyAfter: ', which is always one click away when you want the big picture.',
     whyCardFocusTitle: 'Default: 3×3 Focus',
-    whyCardFocusDesc: 'Room to think. 1 pillar, 8 tiny steps.',
+    whyCardFocusDesc: 'Room to think. 1 area, 8 small steps.',
     whyCardFullTitle: 'Toggle: Full 9×9',
     whyCardFullDesc: 'Ready anytime for review & export.',
     ohtaniPill: 'The Shohei Ohtani Method',
     ohtaniMeta: 'Mandalart · Open Window 64',
-    ohtaniHeading: 'One high-school grid made famous worldwide',
+    ohtaniHeading: 'The 17-year-old who wrote "Luck" on his goal sheet',
+    ohtaniStoryP1:
+      'In 2010, a high school kid in northern Japan sat down with a sheet of paper split into 81 squares. His goal sounded wild for a teenager: get drafted first overall by eight pro baseball teams.',
+    ohtaniStoryP2Before: '',
+    ohtaniStoryP2Mid:
+      ' put that dream in the center box, wrote 8 things he needed around it, and broke each one into 8 daily actions. When photos of his handwritten sheet spread years later, one square stopped people in their tracks. Right beside pitching speed and body control, he wrote ',
+    ohtaniStoryP2End: '.',
+    ohtaniStoryP3:
+      'To him, luck was something you practice. Years later, he became one of the best players baseball has ever seen. You do not need to chase a stadium dream to borrow his sheet. You just need an honest picture of the year you want, broken down small enough to live out every day.',
+    ohtaniNoteTitle: 'Inside Ohtani’s "Luck" square',
+    ohtaniNoteSub: 'Hanamaki Higashi High School, 2010',
+    ohtaniNoteItems: [
+      'Pick up stray litter on the field',
+      'Greet people warmly',
+      'Keep your room and gear tidy',
+      'Stay kind and steady on hard days',
+    ],
+    ohtaniNoteFooter:
+      'Small acts of care, written down on one page and repeated until they became who he was.',
+    ohtaniPhotoAlt: 'Shohei Ohtani swinging a baseball bat during a game',
+    ohtaniPhotoCaption: 'Shohei Ohtani (#17)',
+    ohtaniPhotoCredit: 'Photo: Moto Miwa (CC BY 2.0)',
+    ohtaniChart: {
+      title: 'His real high school Mandala Chart',
+      subtitle: 'Hanamaki Higashi High School, 2010',
+      coreLabel: '1. Center goal + 8 areas around it',
+      centerGoal: 'Draft #1 by 8 Teams',
+      pillars: [
+        'Body Building',
+        'Control',
+        'Sharpness',
+        '160 km/h',
+        'Breaking Balls',
+        'Mental',
+        'Character',
+        'Luck',
+      ],
+      arrowLabel: '8 daily habits',
+      luckLabel: '2. Inside his "Luck" square',
+      luckHabits: [
+        'Pick up stray litter',
+        'Keep room clean',
+        'Respect umpires',
+        'Read books',
+        'Stay positive',
+        'Greet people warmly',
+        'Take care of gear',
+        'Be worth cheering for',
+      ],
+      caption:
+        'Each of the 8 outer squares around his goal opens into its own 3×3 block of 8 daily habits, making 64 actions on one sheet.',
+    },
+    stickmanStepAlts: [
+      'Stickman scratching head under a tangled cloud of vague New Year wishes',
+      'Stickman with a glowing lightbulb sketching a neat 3x3 2027 Mandala grid',
+      'Stickman smiling while picking up stray litter and checking off a daily habit card',
+    ],
     ohtaniP1Before: 'Created in Japan by Yasuo Matsumura (and structured as ',
     ohtaniP1Name: 'Open Window 64',
     ohtaniP1AfterName: ' by Takashi Harada), the Mandala Chart went viral because of ',
     ohtaniP1Pillars: '8 concrete pillars',
-    ohtaniP1Middle: ' — and turned each pillar into ',
+    ohtaniP1Middle: ', and turned each pillar into ',
     ohtaniP1Habits: '8 daily habits',
-    ohtaniP1End:
-      '. Instead of writing one vague wish, he split his goal into ',
+    ohtaniP1End: '. Instead of writing one vague wish, he split his goal into ',
     ohtaniP2Before: 'One of his pillars was literally ',
-    ohtaniP2Luck: '“Luck”',
+    ohtaniP2Luck: 'Luck',
     ohtaniP2Mid1: ', packed with tiny controllable actions like ',
-    ohtaniP2Trash: '“Pick up stray litter”',
+    ohtaniP2Trash: 'Pick up stray litter',
     ohtaniP2And: ' and ',
-    ohtaniP2Greet: '“Greet people warmly.”',
-    ohtaniP2End: ' You don’t need to be a pro athlete to make 2027 clearer.',
+    ohtaniP2Greet: 'Greet people warmly.',
+    ohtaniP2End: ' You do not need to be a pro athlete to make 2027 clearer.',
     ohtaniStickmanTitle: 'Stickman sweeping up tiny lucky habits',
-    stepsHeading: 'How it works in 3 calm steps',
+    stepsHeading: 'How to build yours in ten quiet minutes',
     stepsSub:
-      'Go from fuzzy New Year’s resolution to a printable wall chart in about 10 minutes.',
-    step1Title: '1. Pick 8 pillars',
-    step1Before: 'Fill the 8 boxes around ',
+      'You do not have to fill all 64 boxes today. Starting with two or three areas is plenty.',
+    step1Title: '1. Pick what matters to you',
+    step1Before: 'Choose up to 8 parts of your life around ',
     step1After:
-      ' with themes like Sleep, Career, Finances, or Luck — pick a starter or write your own.',
-    step2Title: '2. Focus one 3×3 block at a time',
-    step2Before: 'Wake up empty pencil cells with your own habits or 1-click starter chips. Hit ',
-    step2After: ' to stamp a vermilion seal on your core.',
-    step3Title: '3. Export & pin your chart',
-    step3Before: 'Download a crisp ',
+      ', like sleep, money, family, or learning. Pick from our ideas or name your own.',
+    step2Title: '2. Fill one 3×3 block at a time',
+    step2Before: 'Tap quick habit ideas or write your own small daily actions. Finish ',
+    step2After: ' in any area to stamp a red seal on your overview.',
+    step3Title: '3. Keep it where you will see it',
+    step3Before: 'Save a ',
     step3Square: 'Square PNG',
     step3Mid1: ', a ',
     step3Wall: 'Phone Wallpaper',
-    step3Mid2: ' (with lock-screen clock room), or a printable ',
+    step3Mid2: ' (with room for your lock-screen clock), or a printable ',
     step3Pdf: 'A4 PDF',
-    step3End: '.',
-    themeHeading: 'Pick your paper mood',
-    themeSub: 'Every theme changes both the live app and your exported PNG/PDF. Try one right now:',
+    step3End: ' with monthly check-in boxes.',
+    themeHeading: 'Pick your paper style',
+    themeSub: 'Every style changes both the live app and your exported PNG or PDF.',
     privacyHeading: '100% private by default',
     privacyPill: 'Tag-only Trends',
     privacyBodyBefore:
       'No accounts, no passwords, and no tracking cookies. Your personal words stay strictly in your browser’s ',
     privacyBodyMid1: '. Sharing to ',
     privacyBodyInsights: '2027 Community Insights',
-    privacyBodyMid2: ' is unchecked by default and only counts anonymous category tags — ',
+    privacyBodyMid2: ' is off unless you turn it on, and it only counts anonymous category tags. ',
     privacyBodyZero: '0 custom words',
-    privacyBodyEnd: ' are ever sent.',
-    closingHeading: 'Ready to sketch your 2027?',
+    privacyBodyEnd: ' ever leave your device.',
+    closingHeading: 'Your 2027 deserves a place on paper.',
     closingSub:
-      'Start with one 3×3 block today, finish the rest at your own pace, and see which habits others are choosing for 2027.',
+      'Take five minutes today, add a few habits that feel doable, and come back whenever you want to adjust them.',
     closingInsights: 'See 2027 Insights →',
   },
   builder: {
     statsBadge: (totalHabits, completedPillars) =>
-      `${totalHabits}/64 habits · ${completedPillars}/8 seals`,
-    savingLocally: 'Saving locally...',
-    autoSavedLocally: 'Auto-saved locally ✓',
+      `${totalHabits}/64 habits · ${completedPillars}/8 done`,
+    habitsProgress: (totalHabits) => `${totalHabits}/64 habits`,
+    savingLocally: 'Saving...',
+    autoSavedLocally: 'Saved locally ✓',
     viewModeAria: 'Mandala view mode',
-    focus3x3: 'Focus 3×3',
+    focus3x3: '3×3 Focus',
     full9x9Desktop: 'Full 9×9 Grid',
-    full9x9Mobile: 'Preview Full 9×9',
-    fullHint: 'Edit any box inline, or click Zoom ↗ on a block for starter chips.',
-    focusHint: 'Big cozy 3×3 cards with stickmen & 1-click starter habits.',
+    full9x9Mobile: 'Full 9×9',
+    paperStyleBtn: 'Paper style',
+    moreMenuBtn: 'Options',
+    fullHint: 'Edit any box inline, or click Zoom ↗ on a block for starter ideas.',
+    focusHint: 'One 3×3 block at a time with quick-add habit ideas.',
     loadExample: 'Load Example',
     clearChart: 'Clear Chart',
     confirmExampleMsg: 'Replace your current draft with the 2027 Example Chart?',
@@ -481,22 +588,22 @@ export const en: TranslationDict = {
     cancel: 'Cancel',
     tipLabel: 'Tip:',
     tipBodyBefore:
-      'Fill all 8 habits in any block to unlock a celebrating stickman & stamp a vermilion seal on your ',
-    tipBodyEnd: ' core!',
+      'Fill all 8 habits in any block to stamp a red seal on your ',
+    tipBodyEnd: ' overview.',
     contributeDoneTitle: 'Counted in 2027 Trends ✓',
-    contributeOptTitle: 'Optional: Add your anonymous tags to 2027 Trends',
+    contributeOptTitle: 'Optional: Add anonymous category tags to 2027 Trends',
     contributeZeroBadge: '0 custom words sent',
     contributeDoneBody:
-      'Thank you! Only your allowlisted pillar categories & starter presets were counted once. Your personal notes never left your browser.',
-    contributeSendingOnly: 'Nothing is shared unless you click the button. Sends only: ',
+      'Thank you! Only your allowlisted pillar categories and starter presets were counted once. Your personal notes never left your browser.',
+    contributeSendingOnly: 'Nothing is shared unless you click. Sends only: ',
     contributeStarterPreset: (count) => ` + ${count} starter preset${count === 1 ? '' : 's'}`,
     contributeThemeLabel: 'theme',
     contributeEmptyBody:
-      'Name at least one pillar or wake up a habit to optionally contribute your anonymous category tags to 2027 Community Insights.',
+      'Name at least one area or add a habit to optionally share anonymous category tags with 2027 Community Insights.',
     contributeErrorBusy:
-      '2027 Trends is taking a quick breather — your chart is safely saved locally.',
+      '2027 Trends is busy right now. Your chart is still safely saved on this device.',
     contributeErrorOffline:
-      'Looks like you are offline — your chart stays safely saved in this browser.',
+      'You appear to be offline. Your chart stays safely saved in this browser.',
     contributeSeeInsights: 'See 2027 Insights →',
     contributeSending: 'Sending tags...',
     contributeBtn: 'Count me in for 2027 Trends',
@@ -505,50 +612,73 @@ export const en: TranslationDict = {
     contributeStickmanInvite:
       'Stickman inviting you to optionally add your categories to 2027 Trends',
   },
+  quickStart: {
+    heading: 'What do you want to focus on in 2027?',
+    sub: 'Pick up to 8 parts of your life to start your chart. Even 3 is plenty, and you can rename or change them anytime.',
+    addMoreHeading: 'Pick more areas for your empty slots',
+    addMoreSub: (max) =>
+      `You have ${max} empty ${max === 1 ? 'slot' : 'slots'} left. Tap any topics you want to add.`,
+    gridAria: 'Choose focus areas for 2027',
+    countZero: (max) => `Tap 1 to ${max} areas to begin`,
+    countPicked: (count, max, remaining) =>
+      remaining > 0
+        ? `${count} of ${max} selected`
+        : `${count} of ${max} selected (all slots filled)`,
+    skipBlank: 'Skip and start blank',
+    cancelAddMore: 'Cancel',
+    useExample: 'Load 2027 Example',
+    startCta: 'Start adding habits →',
+    addSelectedCta: (count) =>
+      count > 0 ? `Add ${count} ${count === 1 ? 'area' : 'areas'} →` : 'Add selected →',
+  },
   center: {
-    heading: 'Your 2027 Core — 8 Life Pillars',
-    sub: 'Name a pillar or tap any tile to wake up its 8 daily habits.',
-    zoomHint: 'Tap a tile to zoom in →',
-    subtitlePlaceholder: 'Year of Focus',
+    heading: 'Your 2027 Core: 8 Focus Areas',
+    sub: 'Name any area below, then click "+ Add habits" to fill its 8 daily steps.',
+    pickAreasBtn: '+ Quick-pick areas',
+    zoomHint: 'Click an area to add habits →',
+    subtitlePlaceholder: 'Your 2027 theme...',
     subtitleAria: '2027 private subtitle',
     privateLocalOnly: 'private · local only',
     pillarCompleteAria: (index) => `Pillar ${index} complete, 8 of 8 habits`,
-    unlockedTitle: '8/8 Unlocked!',
-    pillarPlaceholder: (index) => `Pillar ${index}...`,
+    unlockedTitle: '8/8 Complete!',
+    pillarPlaceholder: (index) => `Area ${index}...`,
     pillarAria: (index) => `Center pillar ${index} title`,
     openHabitsAria: (index) => `Open pillar ${index} habits`,
-    btnEditComplete: '8/8 Edit ↗',
-    btnContinue: 'Continue ↗',
-    btnWakeUp: 'Wake up ↗',
+    btnEditComplete: 'Done · Edit ✓',
+    btnContinue: 'Edit habits →',
+    btnWakeUp: '+ Add habits',
   },
   focused: {
-    backTo2027: '← Back to 2027',
+    backTo2027: '← All 8 areas',
     prevAria: (index) => `Previous pillar (${index})`,
     prev: '← Prev',
-    blockOf8: (index) => `Block ${index} of 8`,
+    blockOf8: (index) => `Area ${index} of 8`,
     nextAria: (index) => `Next pillar (${index})`,
     next: 'Next →',
     unlockedBanner: '8/8 UNLOCKED!',
-    unlockedDesc: 'Vermilion seal stamped on your 2027 core.',
+    unlockedDesc: 'Nice work. Red seal stamped on your 2027 overview.',
+    nextAreaBtn: 'Next area →',
     celebrateTitle: 'Stickman celebrating 8 of 8 habits unlocked',
     doodleTitle: (label) => `${label} stickman doodle`,
-    pillarFallback: (index) => `Pillar ${index}`,
-    allAwake: 'All 8 habits awake!',
-    sleepingLeft: (count) => `${count} sleeping ${count === 1 ? 'box' : 'boxes'} left to wake up`,
-    categoryLabel: 'Category tag (for stickman & starter ideas)',
+    pillarFallback: (index) => `Area ${index}`,
+    allAwake: 'All 8 habits filled!',
+    sleepingLeft: (count) => `${count} ${count === 1 ? 'habit' : 'habits'} left to fill`,
+    topicBtnLabel: (label) => `Topic: ${label}`,
+    pickTopicPrompt: 'Pick a topic to get 1-click habit ideas:',
+    categoryLabel: 'Choose a topic (updates illustration and habit ideas)',
     categoryAria: 'Pillar category tags',
-    pillarBadge: (index) => `Pillar #${index}`,
-    pillarPlaceholder: 'Name this pillar...',
+    pillarBadge: (index) => `Area #${index}`,
+    pillarPlaceholder: 'Name this area...',
     pillarAria: (index) => `Pillar ${index} title`,
-    syncedCore: 'synced with 2027 core',
+    syncedCore: 'synced with overview',
     clearHabitAria: (index) => `Clear habit ${index}`,
     clearTitle: 'Clear cell',
-    habitPlaceholder: 'Write a tiny habit...',
+    habitPlaceholder: 'Type a small habit...',
     habitAria: (pillarIndex, habitIndex) => `Pillar ${pillarIndex} habit ${habitIndex}`,
-    starterTag: 'starter tag',
-    starterHeading: (label) => `1-click starter ideas for ${label}`,
-    starterFullHint: 'Block full (8/8) — edit any box above',
-    starterTapHint: 'Tap a chip to fill the next empty box',
+    starterTag: 'starter',
+    starterHeading: (label) => `Quick-add ideas for ${label}`,
+    starterFullHint: 'All 8 filled. Edit any box below.',
+    starterTapHint: 'Tap an idea to fill the next empty box',
   },
   fullGrid: {
     regionAria: 'Full 9 by 9 Mandala Chart',
@@ -557,12 +687,12 @@ export const en: TranslationDict = {
     subtitlePlaceholder: 'Year of Focus',
     subtitleAria: '2027 private subtitle',
     pillarCompleteAria: (index) => `Pillar ${index} complete, 8 of 8 habits`,
-    unlockedTitle: '8/8 Unlocked!',
-    pillarPlaceholder: (index) => `Pillar ${index}`,
+    unlockedTitle: '8/8 Complete!',
+    pillarPlaceholder: (index) => `Area ${index}`,
     centerPillarAria: (index) => `Center pillar ${index} title`,
     focusPillarAria: (index) => `Focus pillar ${index} from core`,
     editLink: 'edit ↗',
-    defaultPillarLabel: 'Pillar',
+    defaultPillarLabel: 'Area',
     zoomAria: (index) => `Zoom pillar ${index}`,
     zoomBtn: 'Zoom ↗',
     outerCenterAria: (index) => `Outer block ${index} center title`,
@@ -577,70 +707,70 @@ export const en: TranslationDict = {
     centerLabel: 'Center',
     pillarAria: (index, title, filled) =>
       `Jump to pillar ${index}: ${title}, ${filled} of 8 habits`,
-    pillarFallback: (index) => `Pillar ${index}`,
+    pillarFallback: (index) => `Area ${index}`,
   },
   themePicker: {
     groupAria: 'Paper visual theme',
     paperLabel: 'Paper:',
-    sunriseSuffix: ' — Sunrise',
+    sunriseSuffix: ' (Sunrise)',
   },
   howModal: {
     title: 'What is a 9×9 Mandala Chart?',
-    subtitle: 'Turn one fuzzy New Year wish into 64 concrete tiny steps.',
+    subtitle: 'Turn one big New Year hope into 64 daily steps you can actually keep.',
     closeAria: 'Close how it works',
     stickmanTitle: 'Stickman sweeping up tiny lucky habits',
     methodPill: 'The Shohei Ohtani Method',
     methodMeta: 'Mandalart · Open Window 64',
-    p1Before: 'Created in Japan by Yasuo Matsumura and popularized worldwide by ',
-    p1Mid1: ' in high school, the 9×9 Mandala Chart splits one big centerpiece goal into ',
-    p1Pillars: '8 pillars',
-    p1Mid2: ', then explodes each pillar into ',
-    p1Habits: '8 concrete habits',
+    p1Before: 'Created in Japan by Yasuo Matsumura and made famous by ',
+    p1Mid1: ' in high school, the 9×9 Mandala Chart splits one main goal into ',
+    p1Pillars: '8 areas',
+    p1Mid2: ', then breaks each area into ',
+    p1Habits: '8 daily habits',
     p1End: '.',
-    p2Before: 'Ohtani famously made ',
-    p2Luck: '“Luck”',
-    p2Mid1: ' one of his 8 pillars—and included habits like ',
-    p2Trash: '“Pick up trash”',
+    p2Before: 'Ohtani made ',
+    p2Luck: 'Luck',
+    p2Mid1: ' one of his 8 areas, with small daily habits like ',
+    p2Trash: 'Pick up stray litter',
     p2And: ' and ',
-    p2Greet: '“Greet people warmly”',
-    p2End: ' so he could build his own luck every single day.',
-    step1Title: '1. Pick 8 pillars',
+    p2Greet: 'Greet people warmly',
+    p2End: ' so he could practice his own luck every day.',
+    step1Title: '1. Pick 8 areas',
     step1Before: 'Fill the 8 boxes around ',
-    step1After: '. Each pillar mirrors live into its own outer 3×3 block.',
-    step2Title: '2. Wake up 64 cells',
-    step2Before: 'Type your own steps or tap starter chips. Completing ',
-    step2After: ' unlocks a vermilion seal!',
-    step3Title: '3. Keep & export',
+    step1After: '. Each area copies straight into its own outer 3×3 block.',
+    step2Title: '2. Add 64 small habits',
+    step2Before: 'Type your own habits or tap quick ideas. Finishing ',
+    step2After: ' stamps a red seal on your overview.',
+    step3Title: '3. Keep and export',
     step3Body:
-      'Auto-saved locally in your browser. Export as a Square PNG, Phone Wallpaper, or printable A4 PDF.',
+      'Saves automatically in your browser. Download as a Square PNG, Phone Wallpaper, or printable A4 PDF.',
     privacyStrong: '100% private by default:',
     privacyBody:
-      ' No accounts, no cloud storage of your words. Only anonymous category tags are counted in 2027 Insights if you explicitly opt in.',
+      ' No accounts and no cloud storage of your words. Anonymous category tags are only counted in 2027 Insights if you choose to share.',
     tryExample: 'Try the 2027 Example',
-    gotIt: "Got it, let's map 2027!",
+    gotIt: 'Got it, let us start!',
   },
   exportModal: {
     title: 'Export Your 2027 Mandala Chart',
-    subtitle: (totalHabits) => `100% generated in your browser · ${totalHabits}/64 habits mapped`,
+    subtitle: (totalHabits) => `Generated right in your browser · ${totalHabits}/64 habits mapped`,
     closeAria: 'Close export modal',
     chooseFormat: '1. Choose format',
     inkSaverStrong: 'Ink-saver print style (Newspaper Zine)',
-    inkSaverRest: ' — crisp black & white for home printers',
+    inkSaverRest: ', crisp black & white for home printers',
     livePreview: 'Live preview',
     previewAria: (title) => `${title} preview`,
     styleLabel: (name) => `Style: ${name}`,
     alreadyCountedPill: 'Already counted in 2027 Trends ✓',
     alreadyCountedBody:
-      "Your anonymous category tags were already counted once for this chart. Download as many PNGs, wallpapers, and PDFs as you like—we won't double-count you!",
+      'Your anonymous category tags were already counted once for this chart. Download as many PNGs, wallpapers, and PDFs as you like without getting counted twice.',
     optInLabel: 'Add my pillar categories anonymously to 2027 Community Insights',
-    optInSub: ' (optional — none of your custom text is ever sent)',
+    optInSub: ' (optional, none of your custom text is ever sent)',
     whatSentLabel: 'What gets sent if checked: ',
     starterPresetSuffix: (count) => ` (+ ${count} starter preset${count === 1 ? '' : 's'}, `,
     themeLabel: 'theme',
     zeroWordsStrong: '0 custom words ever leave your browser.',
     emptyShareHint:
-      'Add at least one pillar or habit to unlock anonymous 2027 Trends sharing — 0 custom words ever leave your browser.',
-    privateFooter: 'Private by default · Zero accounts required',
+      'Add at least one area or habit to share anonymous 2027 Trends. 0 custom words ever leave your browser.',
+    privateFooter: 'Private by default · No accounts required',
     close: 'Close',
     generating: 'Generating...',
     stickmanDone: 'Stickman celebrating your anonymous contribution',
@@ -648,7 +778,7 @@ export const en: TranslationDict = {
     savedWithTrends: (title) => `Saved ${title}! Added anonymously to 2027 Trends.`,
     savedTrendsBusy: (title) =>
       `Saved ${title}! (2027 Trends was busy, so only your file was downloaded.)`,
-    savedOffline: (title) => `Saved ${title}! (Offline — skipped sending anonymous trends.)`,
+    savedOffline: (title) => `Saved ${title}! (Offline, skipped sending anonymous trends.)`,
     savedLocal: (title) => `Saved ${title} to your device!`,
     exportError: 'Could not generate the export file. Please try again.',
     formats: {
@@ -670,16 +800,16 @@ export const en: TranslationDict = {
     },
   },
   insights: {
-    loadingText: 'Sketching live 2027 community trends...',
+    loadingText: 'Loading live 2027 community trends...',
     tiredStickmanTitle: 'Tired stickman beside an overheating counter',
     quotaPill: 'Daily counter limit reached',
     offlinePill: 'Insights temporarily offline',
-    quotaHeading: 'Too many 2027 dreamers today—check back after midnight UTC!',
-    offlineHeading: 'Community Insights is catching its breath',
+    quotaHeading: 'Too many people mapped 2027 today. Check back after midnight UTC!',
+    offlineHeading: 'Community Insights is offline right now',
     quotaBody:
-      'Our free community counter hit its daily capacity for now. Good news: your 9×9 Mandala Builder and PNG / Wallpaper / A4 PDF exports work 100% locally in your browser.',
+      'Our free community counter hit its daily limit for now. Good news: your 9×9 Mandala Builder and PNG, Wallpaper, and A4 PDF exports still work 100% locally in your browser.',
     offlineBody:
-      "We couldn't reach the live 2027 trends right now—you may be offline or the counter is briefly unavailable. Your Mandala Builder and exports still work 100% locally!",
+      'We could not reach the live 2027 trends right now. You may be offline or the counter is briefly unavailable. Your Mandala Builder and exports still work 100% locally.',
     buildChartBtn: 'Build My 2027 Chart',
     tryAgain: 'Try Again',
     goalStickmanTitle: 'Stickman planting a 2027 flag on a mountain peak',
@@ -688,19 +818,19 @@ export const en: TranslationDict = {
     headlineCount: (count) =>
       `${count.toLocaleString()} ${count === 1 ? 'person has' : 'people have'} mapped their 2027`,
     headlineSub:
-      "Anonymous community trends from visitors who opted in while building their 9×9 Mandala Chart. Custom resolutions stay strictly private on each person's device.",
+      'Anonymous community trends from visitors who opted in while building their 9×9 Mandala Chart. Custom resolutions stay strictly private on each person’s device.',
     buildYourChart: 'Build Your 2027 Chart',
     refreshing: 'Refreshing...',
     refresh: '↻ Refresh',
     emptyStickmanTitle: 'Friendly stickman waving beside a blank 2027 grid',
-    earlyHeading: "You're early to the 2027 sketchbook!",
+    earlyHeading: 'You are early to the 2027 sketchbook!',
     earlyZero:
-      '0 charts shared so far — we never fake numbers. Map your 2027 pillars and opt in to become contributor #1!',
+      '0 charts shared so far, and we never fake numbers. Map your 2027 areas and opt in to become contributor #1.',
     earlySome: (count) =>
-      `Only ${count} ${count === 1 ? 'chart' : 'charts'} shared so far — every bar below is a real live count, never faked. Add your anonymous tags to help shape 2027 trends!`,
+      `Only ${count} ${count === 1 ? 'chart' : 'charts'} shared so far. Every bar below is a real live count, never faked. Add your anonymous tags to help shape 2027 trends.`,
     earlyBtn: 'Be Among the First',
     topPillarsHeading: 'Top 2027 Pillars',
-    topPillarsSub: 'Click any pillar to expand the most-picked starter habits under it.',
+    topPillarsSub: 'Click any area to see the most-picked starter habits under it.',
     categoriesCount: (count) => `${count} categories`,
     hideBtn: 'Hide ▴',
     habitsBtn: 'Habits ▾',
@@ -708,13 +838,13 @@ export const en: TranslationDict = {
     pickedRatio: (picked, total) => `${picked} of ${total} starter chips picked`,
     starterTallies: 'Starter chip tallies',
     noStarterYet:
-      'No starter habit chips logged under this pillar yet — visitors may have written private custom habits (which stay strictly on their device).',
-    themesHeading: 'Favorite Visual Themes',
+      'No starter habit chips logged under this pillar yet. Visitors may have written private custom habits, which stay strictly on their device.',
+    themesHeading: 'Favorite Paper Styles',
     themesSub: 'Which sketchbook style people picked for 2027.',
     whyPrivateHeading: 'Why these trends stay private',
     whyPrivate1:
       'Only opt-in allowlisted pillar tags, starter habit IDs, and theme choices are tallied.',
-    whyPrivate2: "Anything custom you type stays 100% in your own browser's localStorage.",
+    whyPrivate2: 'Anything custom you type stays 100% in your own browser’s localStorage.',
     whyPrivate3: 'Counts refresh every 60 seconds so the free counter stays fast for everyone.',
     openBuilderBtn: 'Open 9×9 Mandala Builder →',
   },

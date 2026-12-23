@@ -264,7 +264,7 @@ describe('InsightsPage', () => {
 
       expect(
         await screen.findByText(
-          /Too many 2027 dreamers today—check back after midnight UTC!/i
+          /Too many people mapped 2027 today\. Check back after midnight UTC!/i
         )
       ).toBeInTheDocument();
       expect(container.textContent).toContain('999+');

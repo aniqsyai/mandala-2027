@@ -81,11 +81,11 @@ describe('shared catalog & themes', () => {
       expect(spec.blockTints).toHaveLength(8);
     }
 
-    expect(THEMES.notebook.paperBg).toBe('#FAF7F0');
-    expect(THEMES.notebook.ink).toBe('#1F2421');
-    expect(THEMES.notebook.accent).toBe('#E05A36');
-    expect(THEMES.notebook.gold).toBe('#E9B44C');
-    expect(THEMES.notebook.sage).toBe('#2A7B6F');
+    expect(THEMES.notebook.paperBg).toBe('#FFFBF2');
+    expect(THEMES.notebook.ink).toBe('#16213E');
+    expect(THEMES.notebook.accent).toBe('#D9381E');
+    expect(THEMES.notebook.gold).toBe('#F5B014');
+    expect(THEMES.notebook.sage).toBe('#0D7C66');
   });
 
   it('provides a valid EXAMPLE_CHART_2027 with all 8 pillars populated', () => {
