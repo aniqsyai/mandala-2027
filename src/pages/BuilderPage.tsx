@@ -15,12 +15,15 @@ import {
 import { THEME_LIST, type ThemeSpec } from '../shared/themes';
 import type { CategoryId, MandalaChartState, ThemeId } from '../shared/types';
 
+export type BuilderViewMode = 'full' | 'focus';
+
 export interface BuilderPageProps {
   state: MandalaChartState;
   theme: ThemeSpec;
   saveStatus: 'saved' | 'saving';
   hasContributed: boolean;
   initialBlock?: ActiveBlockId;
+  initialViewMode?: BuilderViewMode;
   onSelectTheme: (themeId: ThemeId) => void;
   onSubtitleChange: (subtitle: string) => void;
   onPillarTitleChange: (pillarIndex: number, title: string) => void;
@@ -29,14 +32,14 @@ export interface BuilderPageProps {
   onHabitChange: (pillarIndex: number, habitIndex: number, text: string) => void;
   onApplyPreset: (pillarIndex: number, presetId: string) => void;
   onLoadExample: () => void;
+  onLoadOhtaniExample?: () => void;
   onClearChart: () => void;
   onOpenExport: () => void;
   onGoInsights: () => void;
   onContributeSuccess: () => void;
 }
 
-type ViewMode = 'full' | 'focus';
-type PendingConfirm = 'example' | 'clear' | null;
+type PendingConfirm = 'example' | 'ohtani' | 'clear' | null;
 type OpenMenu = 'paper' | 'more' | null;
 
 function hasAnyUserContent(state: MandalaChartState): boolean {
@@ -61,6 +64,7 @@ export function BuilderPage({
   saveStatus,
   hasContributed,
   initialBlock = 'center',
+  initialViewMode = 'focus',
   onSelectTheme,
   onSubtitleChange,
   onPillarTitleChange,
@@ -69,15 +73,16 @@ export function BuilderPage({
   onHabitChange,
   onApplyPreset,
   onLoadExample,
+  onLoadOhtaniExample,
   onClearChart,
   onGoInsights,
   onContributeSuccess,
 }: BuilderPageProps): JSX.Element {
   const { t, getThemeName, getThemeTagline } = useI18n();
-  const [viewMode, setViewMode] = useState<ViewMode>('focus');
+  const [viewMode, setViewMode] = useState<BuilderViewMode>(initialViewMode);
   const [activeBlock, setActiveBlock] = useState<ActiveBlockId>(initialBlock);
   const [setupDismissed, setSetupDismissed] = useState<boolean>(
-    () => initialBlock !== 'center'
+    () => initialBlock !== 'center' || initialViewMode === 'full'
   );
   const [pickingMoreAreas, setPickingMoreAreas] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -89,11 +94,17 @@ export function BuilderPage({
 
   useEffect(() => {
     setActiveBlock(initialBlock);
-    if (initialBlock !== 'center') {
+    if (initialBlock !== 'center' || initialViewMode === 'full') {
       setSetupDismissed(true);
       setPickingMoreAreas(false);
     }
-  }, [initialBlock]);
+  }, [initialBlock, initialViewMode]);
+
+  useEffect(() => {
+    if (initialViewMode === 'full') {
+      setViewMode('full');
+    }
+  }, [initialViewMode]);
 
   // Close toolbar dropdowns on outside click or Escape
   useEffect(() => {
@@ -189,6 +200,30 @@ export function BuilderPage({
     onLoadExample();
     setSetupDismissed(true);
     setPickingMoreAreas(false);
+    setPendingConfirm(null);
+  };
+
+  const handleRequestLoadOhtani = () => {
+    setOpenMenu(null);
+    if (!onLoadOhtaniExample) {
+      return;
+    }
+    if (!userHasContent) {
+      onLoadOhtaniExample();
+      setSetupDismissed(true);
+      setPickingMoreAreas(false);
+      setViewMode('full');
+      setPendingConfirm(null);
+      return;
+    }
+    setPendingConfirm('ohtani');
+  };
+
+  const handleConfirmLoadOhtani = () => {
+    onLoadOhtaniExample?.();
+    setSetupDismissed(true);
+    setPickingMoreAreas(false);
+    setViewMode('full');
     setPendingConfirm(null);
   };
 
@@ -443,6 +478,16 @@ export function BuilderPage({
                 >
                   {t.builder.loadExample}
                 </button>
+                {onLoadOhtaniExample ? (
+                  <button
+                    type="button"
+                    onClick={handleRequestLoadOhtani}
+                    className="w-full rounded-lg px-3 py-2 text-left text-xs font-bold transition-colors cursor-pointer hover:opacity-85"
+                    style={{ color: theme.accent }}
+                  >
+                    {t.builder.loadOhtaniExample}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={handleRequestClear}
@@ -483,6 +528,48 @@ export function BuilderPage({
               }}
             >
               {t.builder.confirmExampleYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingConfirm(null)}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: theme.cardBg,
+                color: theme.ink,
+                borderColor: theme.border,
+              }}
+            >
+              {t.builder.cancel}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {pendingConfirm === 'ohtani' ? (
+        <div
+          role="alert"
+          className="sketch-border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
+          style={{
+            backgroundColor: theme.centerBg,
+            borderColor: theme.accent,
+            color: theme.ink,
+          }}
+        >
+          <span className="text-xs sm:text-sm font-semibold">
+            {t.builder.confirmOhtaniMsg}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleConfirmLoadOhtani}
+              className="sketch-btn px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: theme.accent,
+                color: theme.isDark ? '#1E2226' : '#FFFFFF',
+                borderColor: theme.border,
+              }}
+            >
+              {t.builder.confirmOhtaniYes}
             </button>
             <button
               type="button"

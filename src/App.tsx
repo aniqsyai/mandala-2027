@@ -4,10 +4,11 @@ import { Header, type AppRoute } from './components/Header';
 import { HowItWorksModal } from './components/HowItWorksModal';
 import type { ActiveBlockId } from './components/MiniMapNav';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
-import { BuilderPage } from './pages/BuilderPage';
+import { BuilderPage, type BuilderViewMode } from './pages/BuilderPage';
 import { HomePage } from './pages/HomePage';
 import { InsightsPage } from './pages/InsightsPage';
 import { CATEGORY_BY_ID, EXAMPLE_CHART_2027 } from './shared/catalog';
+import { buildOhtaniMandalaState, type OhtaniChartLang } from './shared/ohtaniChart';
 import {
   applyStarterPreset,
   clearContributedReceipt,
@@ -68,6 +69,7 @@ function AppShell(): JSX.Element {
   );
   const [route, setRoute] = useState<AppRoute>(readRouteFromLocation);
   const [builderInitialBlock, setBuilderInitialBlock] = useState<ActiveBlockId>('center');
+  const [builderInitialViewMode, setBuilderInitialViewMode] = useState<BuilderViewMode>('focus');
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const [exportOpen, setExportOpen] = useState(false);
   const [howItWorksOpen, setHowItWorksOpen] = useState(false);
@@ -231,6 +233,29 @@ function AppShell(): JSX.Element {
     setSaveStatus('saved');
   }, [locale, t]);
 
+  const handleLoadOhtaniExample = useCallback(
+    (lang?: OhtaniChartLang) => {
+      const targetLang: OhtaniChartLang = lang ?? locale;
+      setState((prev) => {
+        const next = buildOhtaniMandalaState(prev.theme, targetLang);
+        saveChartToStorage(next);
+        return next;
+      });
+      setSaveStatus('saved');
+    },
+    [locale]
+  );
+
+  const handleLoadOhtaniFromHome = useCallback(
+    (lang: OhtaniChartLang) => {
+      handleLoadOhtaniExample(lang);
+      setBuilderInitialBlock('center');
+      setBuilderInitialViewMode('full');
+      navigate('builder');
+    },
+    [handleLoadOhtaniExample, navigate]
+  );
+
   const handleStartBuilder = useCallback(
     (initialBlock: ActiveBlockId = 'center') => {
       if (typeof initialBlock === 'number') {
@@ -261,6 +286,7 @@ function AppShell(): JSX.Element {
         }
       }
       setBuilderInitialBlock(initialBlock);
+      setBuilderInitialViewMode('focus');
       navigate('builder');
     },
     [getCategoryLabel, navigate]
@@ -271,6 +297,7 @@ function AppShell(): JSX.Element {
       handleLoadExample();
     }
     setBuilderInitialBlock('center');
+    setBuilderInitialViewMode('focus');
     navigate('builder');
   }, [hasDraft, handleLoadExample, navigate]);
 
@@ -327,6 +354,7 @@ function AppShell(): JSX.Element {
             onSelectTheme={handleSelectTheme}
             onStartBuilder={handleStartBuilder}
             onTryExample={handleTryExampleFromHome}
+            onLoadOhtaniExample={handleLoadOhtaniFromHome}
             onGoInsights={() => navigate('insights')}
           />
         ) : route === 'insights' ? (
@@ -341,6 +369,7 @@ function AppShell(): JSX.Element {
             saveStatus={saveStatus}
             hasContributed={hasContributed}
             initialBlock={builderInitialBlock}
+            initialViewMode={builderInitialViewMode}
             onSelectTheme={handleSelectTheme}
             onSubtitleChange={handleSubtitleChange}
             onPillarTitleChange={handlePillarTitleChange}
@@ -349,6 +378,7 @@ function AppShell(): JSX.Element {
             onHabitChange={handleHabitChange}
             onApplyPreset={handleApplyPreset}
             onLoadExample={handleLoadExample}
+            onLoadOhtaniExample={() => handleLoadOhtaniExample()}
             onClearChart={handleClearChart}
             onOpenExport={() => setExportOpen(true)}
             onGoInsights={() => navigate('insights')}

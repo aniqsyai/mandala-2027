@@ -71,9 +71,27 @@ export interface TranslationDict {
     ohtaniPhotoAlt: string;
     ohtaniPhotoCaption: string;
     ohtaniPhotoCredit: string;
+    ohtaniTimelineHeading: string;
+    ohtaniTimeline: readonly [
+      { year: string; title: string; body: string },
+      { year: string; title: string; body: string },
+      { year: string; title: string; body: string },
+    ];
     ohtaniChart: {
       title: string;
       subtitle: string;
+      photoTab: string;
+      photoAlt: string;
+      photoCaption: string;
+      langToggleAria: string;
+      expandBtn: string;
+      loadBtn: string;
+      confirmReplaceMsg: string;
+      confirmReplaceYes: string;
+      fullGridAria: string;
+      tapHint: string;
+      inspectorLabel: string;
+      closeAria: string;
       coreLabel: string;
       centerGoal: string;
       pillars: readonly [string, string, string, string, string, string, string, string];
@@ -142,9 +160,12 @@ export interface TranslationDict {
     fullHint: string;
     focusHint: string;
     loadExample: string;
+    loadOhtaniExample: string;
     clearChart: string;
     confirmExampleMsg: string;
     confirmExampleYes: string;
+    confirmOhtaniMsg: string;
+    confirmOhtaniYes: string;
     confirmClearMsg: string;
     confirmClearYes: string;
     cancel: string;
@@ -424,13 +445,13 @@ export const en: TranslationDict = {
     heroTitleAccent: 'more than a wish',
     heroTitleAfter: '.',
     heroStoryP1:
-      'Every December, most of us write the same big hopes down: sleep better, save money, feel calmer. By February, life gets loud and the list ends up forgotten in a drawer.',
+      'Most Decembers I write down the same goals: sleep earlier, spend less, stress less. By February the list is buried under work and errands.',
     heroDescBefore: 'This sketchbook uses the Japanese ',
     heroDescChart: 'Mandala Chart',
     heroDescMiddle: ' to split your year into 8 parts of life and ',
     heroDescBlock: '64 small habits',
     heroDescAfter:
-      ' you can actually keep on a tired Tuesday. Everything stays saved right in your browser.',
+      ' you can still do on a tired Tuesday. Everything stays in your browser.',
     ctaStart: 'Start my 2027 chart →',
     ctaContinue: (totalHabits) => `Continue your chart (${totalHabits}/64) →`,
     ctaExample: 'Try the 2027 Example',
@@ -459,15 +480,15 @@ export const en: TranslationDict = {
     whyCardFullDesc: 'Ready anytime for review & export.',
     ohtaniPill: 'The Shohei Ohtani Method',
     ohtaniMeta: 'Mandalart · Open Window 64',
-    ohtaniHeading: 'The 17-year-old who wrote "Luck" on his goal sheet',
+    ohtaniHeading: 'How a 16-year-old put "Luck" on his 81-box goal sheet',
     ohtaniStoryP1:
-      'In 2010, a high school kid in northern Japan sat down with a sheet of paper split into 81 squares. His goal sounded wild for a teenager: get drafted first overall by eight pro baseball teams.',
+      'In December 2010, a high school freshman in northern Japan sat down with a sheet of paper divided into 81 squares. His coach, Hiroshi Sasaki, gave the team the exercise after an older teammate, Yusei Kikuchi (later an MLB pitcher too), used the same format. In the center box, the kid wrote his target: get drafted first overall by eight pro baseball teams.',
     ohtaniStoryP2Before: '',
     ohtaniStoryP2Mid:
-      ' put that dream in the center box, wrote 8 things he needed around it, and broke each one into 8 daily actions. When photos of his handwritten sheet spread years later, one square stopped people in their tracks. Right beside pitching speed and body control, he wrote ',
+      ' filled out the rest using the Harada Method’s Open Window 64 grid. Eight broad areas sit around the center goal, and each one expands into eight daily habits. Years later, when photos of his handwritten sheet circulated online, people kept zooming in on one square next to pitching speed and breaking balls: ',
     ohtaniStoryP2End: '.',
     ohtaniStoryP3:
-      'To him, luck was something you practice. Years later, he became one of the best players baseball has ever seen. You do not need to chase a stadium dream to borrow his sheet. You just need an honest picture of the year you want, broken down small enough to live out every day.',
+      'He treated luck as something built through daily habits. Two years later the Hokkaido Nippon-Ham Fighters drafted him #1 overall, and he went on to play both ways in MLB. Most of us are aiming for something smaller than a draft pick, and the same 81 squares work just as well for sleep, money, or family.',
     ohtaniNoteTitle: 'Inside Ohtani’s "Luck" square',
     ohtaniNoteSub: 'Hanamaki Higashi High School, 2010',
     ohtaniNoteItems: [
@@ -477,24 +498,54 @@ export const en: TranslationDict = {
       'Stay kind and steady on hard days',
     ],
     ohtaniNoteFooter:
-      'Small acts of care, written down on one page and repeated until they became who he was.',
+      'Eight small habits written beside his training goals.',
     ohtaniPhotoAlt: 'Shohei Ohtani swinging a baseball bat during a game',
     ohtaniPhotoCaption: 'Shohei Ohtani (#17)',
     ohtaniPhotoCredit: 'Photo: Moto Miwa (CC BY 2.0)',
+    ohtaniTimelineHeading: 'Where this 9×9 sheet came from',
+    ohtaniTimeline: [
+      {
+        year: '1979 · Mandalart',
+        title: 'Yasuo Matsumura invents the 9×9 grid',
+        body: 'Japanese consultant Yasuo Matsumura borrowed the layout of traditional Buddhist mandalas and turned a 3×3 grid inside a 9×9 grid into a planning sheet called Mandalart.',
+      },
+      {
+        year: '1990s · Harada Method',
+        title: 'Takashi Harada & the "Matsumushi Miracle"',
+        body: 'Osaka P.E. teacher Takashi Harada built the Harada Method around this grid and called it Open Window 64. Paired with daily habit journals, his public junior high track team won 13 national titles in 7 years.',
+      },
+      {
+        year: '2010 · Hanamaki Higashi',
+        title: 'Coach Sasaki → Kikuchi → Ohtani',
+        body: 'Baseball coach Hiroshi Sasaki gave the sheet to his team. After senior Yusei Kikuchi filled one out, 16-year-old Shohei Ohtani wrote his own 81 squares around "Draft #1 by 8 Teams."',
+      },
+    ],
     ohtaniChart: {
-      title: 'His real high school Mandala Chart',
-      subtitle: 'Hanamaki Higashi High School, 2010',
+      title: 'His real high school chart (Dec 6, 2010)',
+      subtitle: 'Dated 大谷翔平 2010.12.6. View the original handwritten photo, or switch to EN or 日本語.',
+      photoTab: 'Original Photo',
+      photoAlt: 'Original handwritten 9 by 9 Mandala Chart by Shohei Ohtani dated December 6, 2010',
+      photoCaption: 'Shohei Ohtani’s actual handwritten Open Window 64 worksheet from December 6, 2010 (click image to zoom).',
+      langToggleAria: 'Toggle Ohtani chart view',
+      expandBtn: 'Zoom full sheet ⤢',
+      loadBtn: 'Load in Builder →',
+      confirmReplaceMsg: 'Replace your current draft with Shohei Ohtani’s 2010 chart (all 64 habits)?',
+      confirmReplaceYes: 'Yes, load Ohtani chart',
+      fullGridAria: 'Full 9 by 9 Shohei Ohtani Mandala Chart',
+      tapHint: 'Tap any pillar below to read translated habits ↘',
+      inspectorLabel: '8 daily habits',
+      closeAria: 'Close expanded chart',
       coreLabel: '1. Center goal + 8 areas around it',
       centerGoal: 'Draft #1 by 8 Teams',
       pillars: [
         'Body Building',
         'Control',
         'Sharpness',
-        '160 km/h',
-        'Breaking Balls',
         'Mental',
+        '160 km/h',
         'Character',
         'Luck',
+        'Breaking Balls',
       ],
       arrowLabel: '8 daily habits',
       luckLabel: '2. Inside his "Luck" square',
@@ -503,13 +554,13 @@ export const en: TranslationDict = {
         'Keep room clean',
         'Respect umpires',
         'Read books',
-        'Stay positive',
+        'Think positively',
         'Greet people warmly',
         'Take care of gear',
         'Be worth cheering for',
       ],
       caption:
-        'Each of the 8 outer squares around his goal opens into its own 3×3 block of 8 daily habits, making 64 actions on one sheet.',
+        'All 81 boxes transcribed position-for-position from Shohei Ohtani’s December 6, 2010 worksheet.',
     },
     stickmanStepAlts: [
       'Stickman scratching head under a tangled cloud of vague New Year wishes',
@@ -560,9 +611,9 @@ export const en: TranslationDict = {
     privacyBodyMid2: ' is off unless you turn it on, and it only counts anonymous category tags. ',
     privacyBodyZero: '0 custom words',
     privacyBodyEnd: ' ever leave your device.',
-    closingHeading: 'Your 2027 deserves a place on paper.',
+    closingHeading: 'Put 2027 down on one page.',
     closingSub:
-      'Take five minutes today, add a few habits that feel doable, and come back whenever you want to adjust them.',
+      'Spend five minutes filling in a few habits that feel doable, and tweak them whenever life shifts.',
     closingInsights: 'See 2027 Insights →',
   },
   builder: {
@@ -580,9 +631,12 @@ export const en: TranslationDict = {
     fullHint: 'Edit any box inline, or click Zoom ↗ on a block for starter ideas.',
     focusHint: 'One 3×3 block at a time with quick-add habit ideas.',
     loadExample: 'Load Example',
+    loadOhtaniExample: 'Load Ohtani’s 2010 Chart',
     clearChart: 'Clear Chart',
     confirmExampleMsg: 'Replace your current draft with the 2027 Example Chart?',
     confirmExampleYes: 'Yes, load example',
+    confirmOhtaniMsg: 'Replace your current draft with Shohei Ohtani’s 2010 chart (all 64 habits)?',
+    confirmOhtaniYes: 'Yes, load Ohtani chart',
     confirmClearMsg: 'Clear all 81 cells and start with a blank 2027 sheet?',
     confirmClearYes: 'Yes, clear chart',
     cancel: 'Cancel',

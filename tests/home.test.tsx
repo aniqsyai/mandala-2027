@@ -117,4 +117,96 @@ describe('HomePage', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /See 2027 Insights/i })[0]);
     expect(onGoInsights).toHaveBeenCalledTimes(1);
   });
+
+  it('renders the Harada Method origin timeline and interactive full 9x9 Ohtani chart', () => {
+    render(
+      <HomePage
+        theme={THEMES.notebook}
+        activeTheme="notebook"
+        totalHabits={0}
+        hasDraft={false}
+        onSelectTheme={vi.fn()}
+        onStartBuilder={vi.fn()}
+        onTryExample={vi.fn()}
+        onGoInsights={vi.fn()}
+      />
+    );
+
+    // Harada Method origin timeline facts
+    expect(screen.getByText(/1979 · Mandalart/i)).toBeInTheDocument();
+    expect(screen.getByText(/1990s · Harada Method/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Takashi Harada/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/13 national titles in 7 years/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Hiroshi Sasaki/i).length).toBeGreaterThanOrEqual(1);
+
+    // Defaults to the actual original handwritten photo (2010.12.6)
+    expect(
+      screen.getByAltText(/Original handwritten 9 by 9 Mandala Chart by Shohei Ohtani/i)
+    ).toBeInTheDocument();
+
+    // Switch to translated 9x9 grid (EN)
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(
+      screen.getByRole('region', { name: /Full 9 by 9 Shohei Ohtani Mandala Chart/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Draft #1 by 8 Teams/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/FSQ 90 kg/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Master the forkball/i).length).toBeGreaterThanOrEqual(1);
+
+    // Switch to Japanese original grid
+    fireEvent.click(screen.getByRole('button', { name: '日本語' }));
+    expect(screen.getAllByText(/ドラ1 8球団/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/ゴミ拾い/).length).toBeGreaterThanOrEqual(1);
+
+    // Expand full sheet lightbox and close with ×
+    fireEvent.click(screen.getByRole('button', { name: /Zoom full sheet/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Close expanded chart/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('loads the Ohtani chart in the active chart language and confirms before overwriting a draft', () => {
+    const onLoadOhtaniExample = vi.fn();
+
+    const { rerender } = render(
+      <HomePage
+        theme={THEMES.notebook}
+        activeTheme="notebook"
+        totalHabits={0}
+        hasDraft={false}
+        onSelectTheme={vi.fn()}
+        onStartBuilder={vi.fn()}
+        onTryExample={vi.fn()}
+        onLoadOhtaniExample={onLoadOhtaniExample}
+        onGoInsights={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '日本語' }));
+    fireEvent.click(screen.getByRole('button', { name: /Load in Builder/i }));
+    expect(onLoadOhtaniExample).toHaveBeenCalledWith('ja');
+
+    // When a draft exists, ask confirmation before replacing
+    onLoadOhtaniExample.mockClear();
+    rerender(
+      <HomePage
+        theme={THEMES.notebook}
+        activeTheme="notebook"
+        totalHabits={12}
+        hasDraft={true}
+        onSelectTheme={vi.fn()}
+        onStartBuilder={vi.fn()}
+        onTryExample={vi.fn()}
+        onLoadOhtaniExample={onLoadOhtaniExample}
+        onGoInsights={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Load in Builder/i }));
+    expect(onLoadOhtaniExample).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Yes, load Ohtani chart/i }));
+    expect(onLoadOhtaniExample).toHaveBeenCalledWith('ja');
+  });
 });

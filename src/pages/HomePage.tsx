@@ -6,6 +6,7 @@ import { SketchCard } from '../components/ui/SketchFrame';
 import { useI18n } from '../i18n/I18nContext';
 import { CATEGORY_BY_ID, EXAMPLE_CHART_2027 } from '../shared/catalog';
 import { countBlockFilled } from '../shared/chartState';
+import type { OhtaniChartLang } from '../shared/ohtaniChart';
 import type { ThemeSpec } from '../shared/themes';
 import type { ThemeId } from '../shared/types';
 
@@ -17,6 +18,7 @@ export interface HomePageProps {
   onSelectTheme: (themeId: ThemeId) => void;
   onStartBuilder: (initialBlock?: 'center' | number) => void;
   onTryExample: () => void;
+  onLoadOhtaniExample?: (lang: OhtaniChartLang) => void;
   onGoInsights: () => void;
 }
 
@@ -38,6 +40,7 @@ export function HomePage({
   hasDraft,
   onStartBuilder,
   onTryExample,
+  onLoadOhtaniExample,
   onGoInsights,
 }: HomePageProps): JSX.Element {
   const { t, getCategoryLabel, getCategoryShortLabel, translateExampleText } =
@@ -365,8 +368,55 @@ export function HomePage({
             </div>
           </div>
 
-          {/* Bottom: Visual Reproduction of Ohtani's Real 2010 Mandala Chart */}
-          <OhtaniMandalaChart theme={theme} />
+          {/* Middle: Origin Timeline — Mandalart → Harada Method → Hanamaki Higashi */}
+          <div className="space-y-3">
+            <h3
+              className="font-hand text-xl sm:text-2xl font-bold leading-tight"
+              style={{ color: theme.ink }}
+            >
+              {t.home.ohtaniTimelineHeading}
+            </h3>
+            <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+              {t.home.ohtaniTimeline.map((item, idx) => (
+                <li
+                  key={item.year}
+                  className="sketch-dashed p-3.5 sm:p-4 space-y-1.5"
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    borderColor: idx === 1 ? theme.accent : theme.dashedBorder,
+                  }}
+                >
+                  <div
+                    className="text-[11px] font-bold uppercase tracking-wide"
+                    style={{
+                      color: idx === 1 ? theme.accent : theme.sage,
+                    }}
+                  >
+                    {item.year}
+                  </div>
+                  <div
+                    className="font-hand text-base sm:text-lg font-bold leading-snug"
+                    style={{ color: theme.ink }}
+                  >
+                    {item.title}
+                  </div>
+                  <p
+                    className="text-xs leading-relaxed"
+                    style={{ color: theme.inkMuted }}
+                  >
+                    {item.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Bottom: Full 9×9 (81-square) Recreation of Ohtani's Real 2010 Mandala Chart */}
+          <OhtaniMandalaChart
+            theme={theme}
+            hasDraft={hasDraft}
+            onLoadInBuilder={onLoadOhtaniExample}
+          />
         </SketchCard>
       </section>
 
